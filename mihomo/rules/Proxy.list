@@ -149,6 +149,7 @@ DOMAIN-SUFFIX,adtidy.org
 
 # AI工具与模型服务
 DOMAIN-SUFFIX,tavily.com
+DOMAIN-SUFFIX,soundbreak.ai
 DOMAIN-SUFFIX,nousresearch.com
 
 # 搜索、天气与在线信息服务
