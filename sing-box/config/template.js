@@ -152,6 +152,24 @@ if (!Array.isArray(config.endpoints)) {
 }
 config.endpoints.push(...endpoints)
 
+// sing-box 1.14 起 TLS 出站不再接受 certificate_sha256（严格解码会直接 FATAL：
+// json: unknown field "certificate_sha256"）。Sub-Store 仍会按源订阅的 pinSHA256 输出该字段，
+// 因此在这里统一剔除，避免整份配置在 momo/官方服务里解码失败。
+let stripped = 0
+for (const key of ['outbounds', 'endpoints']) {
+  for (const outbound of config[key] ?? []) {
+    if (outbound && typeof outbound.tls === 'object' && outbound.tls !== null) {
+      if ('certificate_sha256' in outbound.tls) {
+        delete outbound.tls.certificate_sha256
+        stripped += 1
+      }
+    }
+  }
+}
+if (stripped) {
+  log(`⑥ 已剔除 sing-box 1.14 不再支持的 tls.certificate_sha256（${stripped} 处）`)
+}
+
 $content = JSON.stringify(config, null, 2)
 
 function getTags(proxies, regex) {
