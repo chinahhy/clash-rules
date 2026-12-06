@@ -15,4 +15,65 @@ Baseline: chinahhy/clash-rules main commit ebf23c49f7654c59f041d778f6a886430e3bc
 
 Own rule URLs temporarily target main/test/rules and do not exist until uploaded; main is mutable. Pin and verify a commit before actual testing. Third-party rules still follow their original upstreams and are not isolated snapshots. Keep subscriptions and credentials out of this repository. Not deployed to any device.
 
-Run `node test/config/check-template.cjs` from the repository root to execute offline tests with fictional direct nodes; use `--emit` to print a generated JSON config for further checks. The emitted config contains fictional direct outbounds, not real proxy nodes, and cannot establish actual node connectivity.
+Run `node test/config/check-template.cjs` from the repository root to execute offline tests with fictional direct nodes; use `--emit` to print a generated JSON config for further checks. The emitted config uses reserved test addresses and cannot establish actual node connectivity.
+
+## Linux sing-box 1.14.7 candidate
+
+The review branch was based on main at `3f8928b055b648157820f37a75bd5e7cecea0b1d`.
+It changes the Linux profile and the shared Sub-Store generator on that branch.
+Use the profile and generator from the same commit for review. The existing test
+files remain independent inputs:
+
+- `test/config/linux.json` uses loopback mixed port 16666, omits TUN and the
+  API/cache sections, and references `test/rules/` for repository-owned rules.
+  Fifteen binary sets differ from the comparison baseline. Its older generator
+  has broader US membership and lacks the proxy-hostname optimistic-cache
+  exception.
+- `test/config/test.json` and `test/config/test.js` are the older relocated pair.
+  That profile has TUN and services. Both historical pairs use 300s auto tests
+  and enable embedded NTP. Main's Linux profile used 180s and disabled NTP.
+
+The candidate preserves the two route reject stages around sniffing and the
+separate ICMP resolve. The remaining catch-all resolve still runs immediately
+before the China IP rule. Ali and FakeIP keep their roles. Google DoH selects
+the automatic proxy group by default. On a fresh cache, PT selects direct and
+the existing `proxy_domain` set routes `u2.dmhy.org` to Proxy. sing-box restores
+a cached valid selector choice before checking the configured default. Review
+the PT and DNS choices in the panel before any later deployment.
+
+The shared generator keeps empty regional groups visible and blocks them.
+An empty subscription or empty automatic group aborts generation. The script
+skips nodes that require whole-certificate pins unavailable in 1.14, including
+nodes that depend on them through detour. Public-key pins remain in place.
+Other profiles that use the shared script receive these generator safeguards.
+The separate download generator and the historical test generators have their
+own fallback logic.
+
+To reproduce, pass verified sing-box 1.14.3 and 1.14.7 binaries:
+
+```sh
+python3 sing-box/规则自动更新/检查配置.py
+python3 sing-box/规则自动更新/生成规则.py --sing-box "$COMPILER" --output "$SRS"
+node test/config/check-template.cjs
+node test/config/check-linux-candidate.cjs "$CONFIGS" "$CORE" "$SRS"
+"$CORE" check -D "$CONFIGS" -c "$CONFIGS/linux-generated.json"
+"$CORE" check -D "$CONFIGS" -c "$CONFIGS/linux-partial.json"
+```
+
+Use empty scratch directories for `SRS` and `CONFIGS`. The generator compiles
+the 11 repository-owned inputs with the existing CI compiler. The check
+compares the binaries to the committed sets and verifies the U2 and PT domain
+matches in route order. The Sub-Store harness exercises the file script with
+fictional artifacts, including missing regions and incompatible TLS pins.
+The Linux checks keep `auto_redirect`; on macOS, turn that flag off only in the
+generated copies. Core checks construct the configs without starting sing-box.
+The candidate workflow runs only on non-main branch pushes and has read-only
+repository permissions.
+
+While the change is branch-only, rollback is leaving the branch unapplied.
+If the change is later promoted, keep the prior template/script revision and the
+last known-good generated profile together. Revert the candidate commit and
+restore the prior pair before regenerating. If a device has already switched,
+validate the saved profile and restore it using the existing MomoPilot rollback
+flow. Live resolution, node failover and TUN traffic require device acceptance
+after approval.

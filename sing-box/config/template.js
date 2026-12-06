@@ -3,7 +3,7 @@
 // Sub-Store 脚本操作链接：
 // https://raw.githubusercontent.com/chinahhy/clash-rules/main/sing-box/config/template.js
 // 默认读取组合订阅 singbox；Sub-Store 负责地区、编号与无效节点过滤。
-// 自动选择接收组合订阅全部节点；六个地区组仅根据地区名称归类。
+// 自动选择接收组合订阅的兼容代理节点；保持各地区组既有匹配规则。
 // 说明：sub-store 2.34 的脚本操作会忽略 arguments 参数，无法用一份脚本 + 参数实现差异化，故独立成文件。
 // 可通过链接参数覆盖 name、type、outbound；不在日志中输出节点数据或订阅 URL。
 log(`🚀 开始`)
@@ -54,10 +54,7 @@ if (Array.isArray(dnsRules)) {
 
 log(`② 获取订阅`)
 
-let proxies = []
-let outbounds = []
-let endpoints = []
-let data = {}
+let data
 if (url) {
   log(`直接从 URL 读取订阅`)
   data = await produceArtifact({
@@ -85,15 +82,50 @@ if (url) {
   })
 }
 data = JSON.parse(data)
-outbounds = data.outbounds ?? []
-endpoints = data.endpoints ?? []
+const outbounds = data.outbounds ?? []
+const endpoints = data.endpoints ?? []
+// certificate_sha256 是 1.15 字段，不能改名为公钥指纹或删除实际校验值。
+const candidates = [...outbounds, ...endpoints]
+const unsupported = new Set()
+for (const node of candidates) {
+  if (!node.tls || !Object.prototype.hasOwnProperty.call(node.tls, 'certificate_sha256')) continue
+  const pin = node.tls.certificate_sha256
+  if (pin == null || pin === '' || (Array.isArray(pin) && pin.length === 0)) {
+    delete node.tls.certificate_sha256
+  } else {
+    unsupported.add(node.tag)
+  }
+}
+let dependencyChanged
+do {
+  dependencyChanged = false
+  for (const node of candidates) {
+    if (node.detour && unsupported.has(node.detour) && !unsupported.has(node.tag)) {
+      unsupported.add(node.tag)
+      dependencyChanged = true
+    }
+  }
+} while (dependencyChanged)
+const compatibleOutbounds = outbounds.filter(node => !unsupported.has(node.tag))
+const compatibleEndpoints = endpoints.filter(node => !unsupported.has(node.tag))
+// direct / block 可作为订阅节点的依赖，但不是代理组成员。
+const proxies = [
+  ...compatibleOutbounds.filter(node => node.type !== 'direct' && node.type !== 'block'),
+  ...compatibleEndpoints,
+]
+if (unsupported.size) {
+  log(`sing-box 1.14 兼容检查：跳过 ${unsupported.size} 个整证书指纹节点或其依赖节点`)
+}
+if (!proxies.length) {
+  throw new Error('订阅没有可用代理节点，已停止生成配置；请保留旧配置并检查组合订阅')
+}
 
 // 仅对订阅中使用域名的代理出站禁用乐观 DNS 缓存。
 // 保留正常 TTL 缓存、原有 DNS 服务器及解析参数；不影响网站 DNS。
 // 仅在模板开启乐观缓存且已有明确的域名解析器时生效。
 let freshResolvers = 0
 if (config.dns?.optimistic === true || config.dns?.optimistic?.enabled === true) {
-  for (const node of outbounds) {
+  for (const node of compatibleOutbounds) {
     const server = node?.server
     if (typeof server !== 'string' || !server || server.includes(':') ||
         /^\d+(?:\.\d+){3}\.?$/.test(server) || node.detour) continue
@@ -106,8 +138,7 @@ if (config.dns?.optimistic === true || config.dns?.optimistic?.enabled === true)
 }
 if (freshResolvers) log(`代理入口：${freshResolvers} 个域名出站禁用乐观 DNS 缓存`)
 
-proxies = [...outbounds, ...endpoints]
-log(`获取到 ${outbounds.length} 个节点, ${endpoints.length} 个端点`)
+log(`保留 ${compatibleOutbounds.length} 个出站, ${compatibleEndpoints.length} 个端点`)
 
 log(`③ outbound 规则解析`)
 const outboundRules = outbound
@@ -115,93 +146,55 @@ const outboundRules = outbound
   .map(i => i.trim())
   .filter(i => i)
   .map(i => {
-    let [outboundPattern, tagPattern = '.*'] = i.split('🏷')
-    const tagRegex = createTagRegExp(tagPattern)
-    log(`匹配 🏷 ${tagRegex} 的节点将插入匹配 🕳 ${createOutboundRegExp(outboundPattern)} 的 outbound 中`)
-    return [outboundPattern, tagRegex]
+    const [outboundPattern, tagPattern = '.*'] = i.split('🏷')
+    const outboundRegex = createRegExp(outboundPattern)
+    const tagRegex = createRegExp(tagPattern)
+    log(`匹配 🏷 ${tagRegex} 的节点将插入匹配 🕳 ${outboundRegex} 的 outbound 中`)
+    return [outboundRegex, tagRegex]
   })
 
-log(`④ outbound 插入节点`)
-if (!Array.isArray(config.outbounds)) {
-  config.outbounds = []
-}
-config.outbounds.map(outbound => {
-  outboundRules.map(([outboundPattern, tagRegex]) => {
-    const outboundRegex = createOutboundRegExp(outboundPattern)
-    if (outboundRegex.test(outbound.tag)) {
-      if (!Array.isArray(outbound.outbounds)) {
-        outbound.outbounds = []
-      }
-      const tags = getTags(proxies, tagRegex)
-      log(`🕳 ${outbound.tag} 匹配 ${outboundRegex}, 插入 ${tags.length} 个 🏷 匹配 ${tagRegex} 的节点`)
-      outbound.outbounds.push(...tags)
-    }
-  })
-})
-
-const compatible_outbound = {
-  tag: 'COMPATIBLE',
-  type: 'direct',
-}
-
-let compatible
-log(`⑤ 空 outbounds 检查`)
-config.outbounds.map(outbound => {
-  outboundRules.map(([outboundPattern, tagRegex]) => {
-    const outboundRegex = createOutboundRegExp(outboundPattern)
-    if (outboundRegex.test(outbound.tag)) {
-      if (!Array.isArray(outbound.outbounds)) {
-        outbound.outbounds = []
-      }
-      if (outbound.outbounds.length === 0) {
-        if (!compatible) {
-          config.outbounds.push(compatible_outbound)
-          compatible = true
-        }
-        log(`🕳 ${outbound.tag} 的 outbounds 为空, 自动插入 COMPATIBLE(direct)`)
-        outbound.outbounds.push(compatible_outbound.tag)
-      }
-    }
-  })
-})
-
-config.outbounds.push(...outbounds)
-if (!Array.isArray(config.endpoints)) {
-  config.endpoints = []
-}
-config.endpoints.push(...endpoints)
-
-// sing-box 1.14 起 TLS 出站不再接受 certificate_sha256（严格解码会直接 FATAL：
-// json: unknown field "certificate_sha256"）。Sub-Store 仍会按源订阅的 pinSHA256 输出该字段，
-// 因此在这里统一剔除，避免整份配置在 momo/官方服务里解码失败。
-let stripped = 0
-for (const key of ['outbounds', 'endpoints']) {
-  for (const outbound of config[key] ?? []) {
-    if (outbound && typeof outbound.tls === 'object' && outbound.tls !== null) {
-      if ('certificate_sha256' in outbound.tls) {
-        delete outbound.tls.certificate_sha256
-        stripped += 1
-      }
+log(`④ outbound 插入节点并检查代理组`)
+const blockTag = '无可用代理'
+let needsBlock = false
+config.outbounds ??= []
+for (const group of config.outbounds) {
+  if (group.type !== 'selector' && group.type !== 'urltest') continue
+  const tags = new Set(group.outbounds ?? [])
+  for (const [outboundRegex, tagRegex] of outboundRules) {
+    if (!outboundRegex.test(group.tag)) continue
+    for (const node of proxies) {
+      if (tagRegex.test(node.tag)) tags.add(node.tag)
     }
   }
+
+  if (!tags.size) {
+    if (group.tag === '♻️ 自动选择') {
+      throw new Error('自动选择组无匹配节点，已停止生成配置；请检查组合订阅和分组规则')
+    }
+    // 保留地区组及其引用。没有符合该组条件的节点时拒绝连接。
+    tags.add(blockTag)
+    needsBlock = true
+    log(`🕳 ${group.tag} 没有匹配节点，使用拒绝出站`)
+  }
+  group.outbounds = [...tags]
 }
-if (stripped) {
-  log(`⑥ 已剔除 sing-box 1.14 不再支持的 tls.certificate_sha256（${stripped} 处）`)
+if (needsBlock) {
+  if ([...config.outbounds, ...compatibleOutbounds, ...compatibleEndpoints].some(node => node.tag === blockTag)) {
+    throw new Error('订阅或模板占用了拒绝出站标签，请修改重名出站')
+  }
+  config.outbounds.push({ tag: blockTag, type: 'block' })
 }
+config.outbounds.push(...compatibleOutbounds)
+config.endpoints ??= []
+config.endpoints.push(...compatibleEndpoints)
 
 $content = JSON.stringify(config, null, 2)
 
-function getTags(proxies, regex) {
-  return (regex ? proxies.filter(p => regex.test(p.tag)) : proxies).map(p => p.tag)
-}
 function log(v) {
   console.log(`[📦 sing-box 模板脚本] ${v}`)
 }
-function createTagRegExp(tagPattern) {
-  return new RegExp(tagPattern.replace('ℹ️', ''), tagPattern.includes('ℹ️') ? 'i' : undefined)
-}
-function createOutboundRegExp(outboundPattern) {
-  return new RegExp(outboundPattern.replace('ℹ️', ''), outboundPattern.includes('ℹ️') ? 'i' : undefined)
+function createRegExp(pattern) {
+  return new RegExp(pattern.replace('ℹ️', ''), pattern.includes('ℹ️') ? 'i' : undefined)
 }
 
 log(`🔚 结束`)
