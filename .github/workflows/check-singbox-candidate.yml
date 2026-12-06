@@ -1,0 +1,53 @@
+name: sing-box 候选配置校验
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/check-singbox-candidate.yml
+      - sing-box/config/**
+      - sing-box/rules/**
+      - sing-box/规则自动更新/生成规则.py
+      - mihomo/rules/**
+      - test/config/**
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 校验生成配置与仓库规则
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          for version in 1.14.3 1.14.7; do
+            asset="sing-box-$version-linux-amd64"
+            curl -fsSL --retry 3 -o "$asset.tar.gz" "https://github.com/SagerNet/sing-box/releases/download/v$version/$asset.tar.gz"
+          done
+          sha256sum --check <<'SHA'
+          e2bdf179c15a3652955dc44867e33ca0965c9c9b91b34267dcc5a5d639a5feee  sing-box-1.14.3-linux-amd64.tar.gz
+          f75e976ec0159c7d4734708d66247303a3f5c923614aa37c5764bfd82e57b97a  sing-box-1.14.7-linux-amd64.tar.gz
+          SHA
+          for version in 1.14.3 1.14.7; do
+            asset="sing-box-$version-linux-amd64"
+            tar -xzf "$asset.tar.gz" "$asset/sing-box"
+          done
+          compiler="$RUNNER_TEMP/sing-box-1.14.3-linux-amd64/sing-box"
+          core="$RUNNER_TEMP/sing-box-1.14.7-linux-amd64/sing-box"
+          rules="$RUNNER_TEMP/candidate-rules"
+          configs="$RUNNER_TEMP/candidate-configs"
+          cd "$GITHUB_WORKSPACE"
+          python3 'sing-box/规则自动更新/生成规则.py' --sing-box "$compiler" --output "$rules"
+          python3 'sing-box/规则自动更新/检查配置.py'
+          node test/config/check-template.cjs
+          node test/config/check-linux-candidate.cjs "$configs" "$core" "$rules"
+          "$core" version
+          "$core" check -D "$configs" -c "$configs/linux-generated.json"
+          "$core" check -D "$configs" -c "$configs/linux-partial.json"

@@ -1,11 +1,12 @@
 'use strict';
-// Offline test only. All nodes are fictional direct outbounds, not real subscriptions.
+// Offline test only. All nodes use reserved addresses or the .invalid suffix.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const root = path.resolve(__dirname, '../..');
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-const nodes = ['香港 01', '日本 02', '台湾 03', '新加坡 04', '美国 05', '英国 06', '其他地区 04'].map(tag => ({ type: 'direct', tag }));
+const nodes = ['香港 01', '日本 02', '台湾 03', '新加坡 04', '[SCWL] 美国 05', '英国 06', '其他地区 04']
+  .map(tag => ({ type: 'socks', tag, server: '192.0.2.10', server_port: 1080 }));
 const quiet = { log() {} };
 async function generate(scriptFile) {
   const source = fs.readFileSync(scriptFile, 'utf8');
