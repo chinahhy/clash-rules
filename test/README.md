@@ -36,10 +36,11 @@ files remain independent inputs:
 The candidate preserves the two route reject stages around sniffing and the
 separate ICMP resolve. The remaining catch-all resolve still runs immediately
 before the China IP rule. Ali and FakeIP keep their roles. Google DoH selects
-the automatic proxy group by default. On a fresh cache, PT selects direct and
-the existing `proxy_domain` set routes `u2.dmhy.org` to Proxy. sing-box restores
-a cached valid selector choice before checking the configured default. Review
-the PT and DNS choices in the panel before any later deployment.
+the automatic proxy group by default. The Linux PT selector only offers direct.
+The existing `proxy_domain` set routes `u2.dmhy.org` to Proxy. sing-box restores
+a cached valid DNS outbound choice before checking the configured default.
+The Linux TUN retains DNS hijacking. In rule mode, its internal DNS resolves
+the A and AAAA queries for `www.bing.com` and `cn.bing.com` via Ali DoH.
 
 The shared generator keeps empty regional groups visible and blocks them.
 An empty subscription or empty automatic group aborts generation. The script

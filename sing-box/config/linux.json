@@ -11,6 +11,7 @@
       {"query_type": ["HTTPS", "SVCB"], "action": "reject"},
       {"clash_mode": "Direct", "server": "ali"},
       {"clash_mode": "Global", "server": "fakeip"},
+      {"domain": ["www.bing.com", "cn.bing.com"], "query_type": ["A", "AAAA"], "server": "ali"},
       {"rule_set": "pt_domain", "server": "ali"},
       {"rule_set": ["fakeipfilter-cn", "geosite-cn", "geosite-microsoft@cn", "geosite-apple@cn", "geosite-private"], "server": "ali"},
       {"rule_set": "fakeipfilter-!cn", "server": "google"},
@@ -41,7 +42,7 @@
     {"tag": "📲 Telegram", "type": "selector", "outbounds": ["🇭🇰 香港节点", "🇯🇵 日本节点", "🇹🇼 台湾节点", "🇸🇬 狮城节点", "🇺🇲 美国节点", "🇬🇧 英国节点", "♻️ 自动选择"]},
     {"tag": "☁️ CloudFlare", "type": "selector", "outbounds": ["♻️ 自动选择", "🇹🇼 台湾节点", "🇸🇬 狮城节点", "🇺🇲 美国节点", "🇬🇧 英国节点", "🇯🇵 日本节点", "直连"]},
     {"tag": "🐱 Instagram", "type": "selector", "outbounds": ["♻️ 自动选择", "🇹🇼 台湾节点", "🇸🇬 狮城节点", "🇺🇲 美国节点", "🇬🇧 英国节点", "🇯🇵 日本节点"]},
-    {"tag": "👹 PT", "type": "selector", "outbounds": ["直连", "🇭🇰 香港节点", "🇯🇵 日本节点", "♻️ 自动选择"], "default": "直连"},
+    {"tag": "👹 PT", "type": "selector", "outbounds": ["直连"], "default": "直连"},
     {"tag": "👟 Slack", "type": "selector", "outbounds": ["🇭🇰 香港节点", "🇯🇵 日本节点", "🇹🇼 台湾节点", "🇸🇬 狮城节点", "🇺🇲 美国节点", "🇬🇧 英国节点", "♻️ 自动选择"]},
     {"tag": "🕸️ Direct", "type": "selector", "outbounds": ["直连"]},
     {"tag": "🚢 Docker", "type": "selector", "outbounds": ["🇭🇰 香港节点", "🇯🇵 日本节点", "🇹🇼 台湾节点", "🇸🇬 狮城节点", "🇺🇲 美国节点", "🇬🇧 英国节点", "♻️ 自动选择"]},
@@ -148,7 +149,7 @@
     }
   },
   "inbounds": [
-    {"tag": "tun-in", "type": "tun", "address": ["172.19.0.1/30", "fdfe:dcba:9876::1/126"], "auto_route": true, "auto_redirect": true},
+    {"tag": "tun-in", "type": "tun", "address": ["172.19.0.1/30", "fdfe:dcba:9876::1/126"], "auto_route": true, "auto_redirect": true, "dns_mode": "hijack"},
     {"tag": "mixed-in", "type": "mixed", "listen": "0.0.0.0", "listen_port": 6666}
   ],
   "services": [

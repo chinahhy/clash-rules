@@ -134,6 +134,7 @@ async function main() {
   assert.equal(outbounds.get(trojan.tag).domain_resolver, undefined);
   assert.deepEqual(outbounds.get(socks.tag).domain_resolver, { server: 'ali', disable_optimistic_cache: true });
   assert.equal(outbounds.get('👹 PT').default, '直连');
+  assert.deepEqual(outbounds.get('👹 PT').outbounds, ['直连']);
   assert.equal(outbounds.get('🫎 Proxy').default, auto);
   assert.equal(outbounds.get('DNS出站').default, auto);
   assert.deepEqual(linux.dns.servers.map(server => server.tag), ['ali', 'google', 'fakeip']);
@@ -141,10 +142,18 @@ async function main() {
   assert.equal(linux.dns.rules[0].rule_set, 'reject_domain');
   assert.deepEqual(linux.dns.rules[1], { rule_set: 'pt_domain', query_type: ['HTTPS', 'SVCB'], server: 'ali' });
   assert.equal(linux.dns.rules[2].action, 'reject');
+  const bingRule = linux.dns.rules.findIndex(rule => rule.domain?.includes('www.bing.com'));
+  assert.deepEqual(linux.dns.rules[bingRule], {
+    domain: ['www.bing.com', 'cn.bing.com'], query_type: ['A', 'AAAA'], server: 'ali',
+  });
+  assert(linux.dns.rules.findIndex(rule => rule.clash_mode === 'Global') < bingRule);
+  assert(bingRule < linux.dns.rules.findIndex(rule => rule.action === 'evaluate'));
   assert.deepEqual(linux.route.rules.filter(rule => rule.action === 'resolve'), [
     { network: 'icmp', action: 'resolve' }, { action: 'resolve' },
   ]);
-  assert(linux.inbounds.some(inbound => inbound.auto_redirect));
+  const tun = linux.inbounds.find(inbound => inbound.type === 'tun');
+  assert.equal(tun.auto_redirect, true);
+  assert.equal(tun.dns_mode, 'hijack');
   assert.equal(linux.ntp?.enabled, false);
 
   const partial = await generate('linux', [socks], [], {
