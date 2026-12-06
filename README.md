@@ -32,9 +32,21 @@
 
 | 配置 | 用途 |
 | --- | --- |
-| [overwrite.yaml](mihomo/config/overwrite.yaml) | 覆写模板，不含节点和订阅配置 |
+| [overwrite.yaml](mihomo/config/overwrite.yaml) | 通用覆写，由 Sub-Store 注入组合节点 |
+| [overwrite_download.yaml](mihomo/config/overwrite_download.yaml) | 下载用候选覆写，单自动测速组，无节点时拒绝连接 |
 | [smart--template.yaml](mihomo/config/smart--template.yaml) | 配置模板，按个人环境调整后使用 |
 | [star-noleak.yaml](mihomo/config/star-noleak.yaml) | 包含 DNS、TUN 等设置的配置 |
+
+三个现有文件继续按各自的组合生成，覆写都指向原有 `overwrite.yaml`。
+
+| Sub-Store 文件 | 组合订阅 |
+| --- | --- |
+| 高速稳定 | `高速稳定` |
+| 下载用 | `下载用` |
+| 全家福 | `singbox_all` |
+
+下载用候选从组合注入 `proxies`，在本机 `127.0.0.1:17890` 提供混合代理。
+只有试用这份候选的下载器需要指定该地址。详细配对及验收见 [测试说明](test/README.md)。
 
 ## sing-box
 
@@ -46,6 +58,7 @@
 | --- | --- | --- |
 | [iphone.json](sing-box/config/iphone.json) | iPhone 基础模板 | [原始地址](https://raw.githubusercontent.com/chinahhy/clash-rules/main/sing-box/config/iphone.json) |
 | [linux.json](sing-box/config/linux.json) | Linux 基础模板 | [原始地址](https://raw.githubusercontent.com/chinahhy/clash-rules/main/sing-box/config/linux.json) |
+| [linux_download.json](sing-box/config/linux_download.json) | Linux 视频下载候选，配对下载脚本 | 见 [候选地址](test/README.md#sub-store-候选链接) |
 | [windows.json](sing-box/config/windows.json) | Windows 基础模板 | [原始地址](https://raw.githubusercontent.com/chinahhy/clash-rules/main/sing-box/config/windows.json) |
 
 Windows 模板面向 sing-box 1.14，TUN 需要管理员权限。启用严格路由和 DNS 劫持，并通过 `mixed` 入站设置系统代理；代理端口 `127.0.0.1:6666`、面板 `127.0.0.1:9090` 仅供本机访问。API 密钥占位符须在自己的配置中替换，勿将真实密钥提交到仓库。
@@ -55,22 +68,13 @@ Windows 模板面向 sing-box 1.14，TUN 需要管理员权限。启用严格路
 | 脚本 | 用途 |
 | --- | --- |
 | [template.js](sing-box/config/template.js) | 读取组合订阅 `singbox`；自动选择接收全部已整理节点，地区组仅进行地区归类 |
-| [template_download.js](sing-box/config/template_download.js) | 下载工具专用代理环境；读取组合订阅 `singbox_download`；不限制美国节点来源，保留 sing-box 1.14 协议兼容检查 |
+| [template_download.js](sing-box/config/template_download.js) | 视频下载候选；默认读取 `singbox_download`，只填充「🚀 自动优选」，无可用节点时停止生成 |
 
-脚本的原始地址位于各文件开头的“Sub-Store 脚本操作链接”。组合订阅名称需要与自己的 Sub-Store 配置一致。地区、编号和无效节点由 Sub-Store 预先筛选；脚本不再重复排除节点名称。七个代理 URLTest 组统一使用 `https://clients1.google.com/generate_204`、`300s` 测速间隔；「延迟辅助」仍保留独立的国内直连测试地址。
-
-修改基础配置或脚本后，在 Sub-Store 中重新生成，再让客户端刷新配置并检查实际连接。仓库提交成功不代表设备已经使用新配置。
+iPhone 继续配对共享 `template.js` 和组合 `singbox`。iPhone 候选只调整自身模板内部分服务的默认组与测速空闲时间。原有手动选择仍可用，客户端保存的旧选择可能优先。Linux、Windows 与 iPhone 的内核和入站设置各自验证。
 
 ### 测试文件
 
-测试文件统一放在 [test](test/)，不再放入正式配置目录：
-
-| 文件 | 用途 | 原始文件 |
-| --- | --- | --- |
-| [test.json](test/config/test.json) | 原有测试基础模板（非隔离配置） | [原始地址](https://raw.githubusercontent.com/chinahhy/clash-rules/main/test/config/test.json) |
-| [test.js](test/config/test.js) | 原有节点处理测试脚本 | [原始地址](https://raw.githubusercontent.com/chinahhy/clash-rules/main/test/config/test.js) |
-
-旧的测试文件地址已迁移；Sub-Store 如有引用，需改为上面的新地址。隔离测试配置、规则快照和离线检查方法见 [测试说明](test/README.md)。
+`singbox-test` 的旧路径 `sing-box/config/test.json` 和 `sing-box/config/test.js` 已迁移到 [test/config](test/config/)。历史配对仍可从旧提交取到，其中包含 TUN、LAN 监听和管理 API。隔离候选使用同名文件，在本机 `127.0.0.1:16666` 提供混合代理，使用专用组合 `sbtest` 及固定规则快照。使用链接和验收顺序见 [测试说明](test/README.md)。
 
 ### 规则文件
 
@@ -135,6 +139,6 @@ Windows 模板面向 sing-box 1.14，TUN 需要管理员权限。启用严格路
 ## 维护
 
 - 自用规则以 `mihomo/rules/*.list` 为源文件，生成的 `.srs` 由自动任务更新；DNS 规则 JSON 单独维护。
-- 配置和规则地址以本文链接及当前 `main` 分支为准。新增规则时同步调整生成映射、任务触发路径和配置引用。
+- 生产配置和规则地址以本文链接及当前 `main` 分支为准，候选配置使用测试说明中的独立链接。新增规则时同步调整生成映射、任务触发路径和配置引用。
 - 回退时同时检查配置及其引用的规则，避免版本不一致。
 - 不要提交含节点口令、订阅凭证或 MITM CA 的导出配置。

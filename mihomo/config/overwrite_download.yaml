@@ -1,0 +1,63 @@
+# 下载用专用覆写。由 Sub-Store 注入「下载用」组合的 proxies。
+mode: rule
+mixed-port: 17890
+allow-lan: false
+bind-address: "127.0.0.1"
+external-controller: ""
+external-ui: ""
+tun:
+  enable: false
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+keep-alive-idle: 600
+keep-alive-interval: 15
+profile:
+  store-selected: false
+  store-fake-ip: false
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: redir-host
+  default-nameserver: ["https://223.5.5.5/dns-query"]
+  proxy-server-nameserver: ["https://223.5.5.5/dns-query"]
+  nameserver:
+    - "https://1.1.1.1/dns-query#🚀 自动优选"
+
+proxy-groups:
+  - name: "🚀 自动优选"
+    type: url-test
+    include-all-proxies: true
+    exclude-type: "Direct|Reject|RejectDrop|Pass|Compatible"
+    exclude-filter: "直连|剩余|到期|过期|套餐|重置|官网|更新订阅|公告|客服"
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 300
+    tolerance: 100
+    lazy: true
+
+rule-providers:
+  reject_domain:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/reject_domain.list
+    path: ./rule_provider/download/reject_domain
+  reject_ip:
+    type: http
+    behavior: classical
+    format: text
+    interval: 86400
+    url: https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/reject_ip.list
+    path: ./rule_provider/download/reject_ip
+
+# 媒体域名和下载器回调统一走代理。仅本地回环地址显式直连。
+rules:
+  - RULE-SET,reject_domain,REJECT
+  - RULE-SET,reject_ip,REJECT,no-resolve
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR6,::1/128,DIRECT,no-resolve
+  - MATCH,🚀 自动优选

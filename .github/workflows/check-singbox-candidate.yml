@@ -1,4 +1,4 @@
-name: sing-box 候选配置校验
+name: 订阅候选配置校验
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
       - sing-box/config/**
       - sing-box/rules/**
       - sing-box/规则自动更新/生成规则.py
+      - mihomo/config/**
       - mihomo/rules/**
       - test/config/**
 
@@ -51,3 +52,21 @@ jobs:
           "$core" version
           "$core" check -D "$configs" -c "$configs/linux-generated.json"
           "$core" check -D "$configs" -c "$configs/linux-partial.json"
+          node test/config/check-profiles.cjs "$configs"
+          for profile in download test iphone windows; do
+            "$core" check -D "$configs" -c "$configs/$profile.json"
+          done
+      - name: 校验 Mihomo 共享和下载覆写
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          asset=mihomo-linux-amd64-v1.19.34.gz
+          curl -fsSL --retry 3 -o "$asset" "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/$asset"
+          sha256sum --check <<'SHA'
+          223fab877e5795ce780ba39902e5f0b1113c1256ae244a7160f1165e017e9ccc  mihomo-linux-amd64-v1.19.34.gz
+          SHA
+          gzip -dc "$asset" > mihomo
+          chmod +x mihomo
+          cd "$GITHUB_WORKSPACE"
+          ruby test/config/check-mihomo.rb "$RUNNER_TEMP/mihomo" "$RUNNER_TEMP/mihomo-configs"

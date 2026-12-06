@@ -1,80 +1,77 @@
-# Tests
+# 订阅配置测试
 
-## Relocated test templates
+本轮候选位于 `codex/substore-profile-review`。先在 Sub-Store 中复制要试用的文件，保留原文件与已知可用的客户端配置。只将候选导入指定测试客户端。规则发布任务仍由 `main` 运行。
 
-`config/test.json` and `config/test.js` were moved from `sing-box/config/` without changing configuration or script behavior. Their raw URLs are now:
+## Sub-Store 候选链接
 
-- https://raw.githubusercontent.com/chinahhy/clash-rules/main/test/config/test.json
-- https://raw.githubusercontent.com/chinahhy/clash-rules/main/test/config/test.js
+在「远程文件」填写基础 JSON，在「脚本操作」填写 JS。成对替换，保留用户原有的 `gh-proxy.com` 路径和 `#noCache`。
 
-Update any Sub-Store references to the old URLs manually. These are existing test templates, **not** the isolated configuration below: `test.json` retains its original TUN, listeners, API and rule sources. Moving files does not deploy or refresh any device configuration.
+### singbox-download
 
-## Isolated test
+```text
+https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/codex/substore-profile-review/sing-box/config/linux_download.json#noCache
+https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/codex/substore-profile-review/sing-box/config/template_download.js#noCache
+```
 
-Baseline: chinahhy/clash-rules main commit ebf23c49f7654c59f041d778f6a886430e3bc379. Config is derived from sing-box/config/linux.json and template.js; rules are copied from the same commit. Automatic selection accepts the same six regions without the numeric suffix constraint. Other routing remains unchanged. The API service and Clash API were removed, including their existing secrets; Clash API interactions are unavailable. TUN is removed, mixed listens only on 127.0.0.1:16666, and persistent cache is disabled. This is not equivalent to production: the bypass action is retained but auto_redirect is absent, so its behavior and compatibility must be checked with the actual sing-box version. This is not a transparent gateway test. Recheck port availability immediately before starting and prepare a rollback plan.
+- 默认组合是 `singbox_download`。`singbox2` 是旧脚本默认值，曾明确更名。若测试文件实际只维护了 `singbox2`，可在支持传参的 Sub-Store 版本将候选脚本链接尾部改为 `#noCache&name=singbox2`。先确认生成的节点名称确实对应目标组合。若客户端脚本操作忽略参数，在测试副本中使用本地脚本，把默认 `name` 改为已确认的组合。
+- 只保留「🚀 自动优选」代理组。Telegram、YouTube/Googlevideo、X/Twimg 及下载回调走代理。规则模式保留局域网和国内规则的显式直连，不以直连补位。继续拒绝经嗅探识别的 QUIC，使用兼容的 TCP 下载客户端核对。
+- Linux TUN 保留透明接管并直接声明 DNS 劫持。混合口改为 `127.0.0.1:6666`，缓存使用独立的 `download-cache.db`，候选去掉原模板的面板和管理 API。若现有下载器从另一台机器访问混合端口，先在测试环境核对接入方式；切这个候选会改变该接入。
+- 先检查生成配置只有一个测速组且非空，再分别完成 Telegram、YouTube 和 X 的实际下载。用长文件确认测速切换期间已有入站连接表现，新连接在节点失效时切换或失败。空组合应在生成阶段报错。
 
-Own rule URLs temporarily target main/test/rules and do not exist until uploaded; main is mutable. Pin and verify a commit before actual testing. Third-party rules still follow their original upstreams and are not isolated snapshots. Keep subscriptions and credentials out of this repository. Not deployed to any device.
+### singbox-iphone
 
-Run `node test/config/check-template.cjs` from the repository root to execute offline tests with fictional direct nodes; use `--emit` to print a generated JSON config for further checks. The emitted config uses reserved test addresses and cannot establish actual node connectivity.
+```text
+https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/codex/substore-profile-review/sing-box/config/iphone.json#noCache
+https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/sing-box/config/template.js#noCache
+```
 
-## Linux sing-box 1.14.7 candidate
+- 候选只换 iPhone JSON。共享脚本继续读取 `singbox`。部分原先默认落到首个地区的服务改为默认自动选择，缺节点的地区仍拒绝，仍可手动选择地区。测速组超过 10 分钟空闲停止周期探测，已有入站连接不因测速切换而主动中断。保留 DNS、PT、推送嗅探例外和原有直连选项。
+- 先在客户端日志或关于页面确认实际内核，再导入副本。核对缓存的服务选择，分别测试 Wi-Fi、蜂窝、切换、锁屏恢复与推送。桌面内核校验只覆盖配置结构；手机的 VPN 和后台行为需实机验证。
 
-The review branch was based on main at `3f8928b055b648157820f37a75bd5e7cecea0b1d`.
-It changes the Linux profile and the shared Sub-Store generator on that branch.
-Use the profile and generator from the same commit for review. The existing test
-files remain independent inputs:
+### singbox-test
 
-- `test/config/linux.json` uses loopback mixed port 16666, omits TUN and the
-  API/cache sections, and references `test/rules/` for repository-owned rules.
-  Fifteen binary sets differ from the comparison baseline. Its older generator
-  has broader US membership and lacks the proxy-hostname optimistic-cache
-  exception.
-- `test/config/test.json` and `test/config/test.js` are the older relocated pair.
-  That profile has TUN and services. Both historical pairs use 300s auto tests
-  and enable embedded NTP. Main's Linux profile used 180s and disabled NTP.
+```text
+https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/codex/substore-profile-review/test/config/test.json#noCache
+https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/codex/substore-profile-review/test/config/test.js#noCache
+```
 
-The candidate preserves the two route reject stages around sniffing and the
-separate ICMP resolve. The remaining catch-all resolve still runs immediately
-before the China IP rule. Ali and FakeIP keep their roles. Google DoH selects
-the automatic proxy group by default. The Linux PT selector only offers direct.
-The existing `proxy_domain` set routes `u2.dmhy.org` to Proxy. sing-box restores
-a cached valid DNS outbound choice before checking the configured default.
-The Linux TUN retains DNS hijacking. In rule mode, its internal DNS resolves
-the A and AAAA queries for `www.bing.com` and `cn.bing.com` via Ali DoH.
+- 旧 `sing-box/config/test.*` 路径已失效。上面是隔离候选配对，默认只读测试组合 `sbtest`，仅监听 `127.0.0.1:16666`。它不接管系统代理、TUN、API 或持久缓存。流量需由测试客户端显式指向这个混合端口。
+- 拒绝规则固定到 `f25103c` 的 `test/rules/` 快照。初次加载规则的 HTTP 客户端与节点地址解析保留独立的直连引导。用于验证节点和代理链，生产透明网关另做验收。
+- [旧提交中的历史测试 JSON](https://github.com/chinahhy/clash-rules/blob/f25103c79471bc4d1db3f2a788dded0c9bb5fe9b/test/config/test.json) 仍含 TUN、LAN 监听和 API。已有 `test/config/linux.json` 与 `test/config/template.js` 是另一套历史回归输入。
 
-The shared generator keeps empty regional groups visible and blocks them.
-An empty subscription or empty automatic group aborts generation. The script
-skips nodes that require whole-certificate pins unavailable in 1.14, including
-nodes that depend on them through detour. Public-key pins remain in place.
-Other profiles that use the shared script receive these generator safeguards.
-The separate download generator and the historical test generators have their
-own fallback logic.
+### Mihomo 下载用
 
-To reproduce, pass verified sing-box 1.14.3 and 1.14.7 binaries:
+```text
+https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/codex/substore-profile-review/mihomo/config/overwrite_download.yaml#noCache
+```
+
+在「下载用」文件的测试副本中选择原 `下载用` 组合，只替换 YAML 覆写。检查生成结果含该组合的 `proxies`、单个测速组和结尾代理规则。使用本机 `127.0.0.1:17890` 完成三个视频服务的下载测试。候选使用明确定义的节点 DNS 引导，目标 DNS 走代理，未启用 TUN 与控制端口。空组应选择 `REJECT`。高速稳定和全家福继续使用共享覆写；它的地区组、测速频率、FakeIP 过滤及控制面板设置都与下载候选不同。
+
+## 离线复现
 
 ```sh
 python3 sing-box/规则自动更新/检查配置.py
-python3 sing-box/规则自动更新/生成规则.py --sing-box "$COMPILER" --output "$SRS"
 node test/config/check-template.cjs
+node test/config/check-profiles.cjs "$CONFIGS"
+for profile in download test iphone windows; do
+  "$CORE" check -D "$CONFIGS" -c "$CONFIGS/$profile.json"
+done
+ruby test/config/check-mihomo.rb "$MIHOMO" "$MIHOMO_CONFIGS"
+```
+
+`CORE` 使用 sing-box 1.14.7，`MIHOMO` 使用 Mihomo 1.19.34，两个输出目录使用空的临时目录。仅用合成节点和仓库规则。第三方规则在离线检查中以保留地址替代，真实远程下载、TLS 握手与下载性能需终端验收。macOS 只在生成副本中关闭 Linux 专用 `auto_redirect`。Mihomo 测试会短暂启动一个本机回环控制器以确认实际组成员与空组拒绝。
+
+恢复时在测试客户端选回原订阅，停止候选进程，保留原基础文件、脚本及组合的配对。
+
+## Linux 生产回归
+
+Linux 生产模板和共享脚本保持在 `f25103c` 已验证行为，规则文件随 `main` 自动更新。以下命令复编译本仓库维护的 11 个 SRS，核对与当前版本的字节一致，并检查 U2、PT、DNS 和空地区组的策略。
+
+```sh
+python3 sing-box/规则自动更新/生成规则.py --sing-box "$COMPILER" --output "$SRS"
 node test/config/check-linux-candidate.cjs "$CONFIGS" "$CORE" "$SRS"
 "$CORE" check -D "$CONFIGS" -c "$CONFIGS/linux-generated.json"
 "$CORE" check -D "$CONFIGS" -c "$CONFIGS/linux-partial.json"
 ```
 
-Use empty scratch directories for `SRS` and `CONFIGS`. The generator compiles
-the 11 repository-owned inputs with the existing CI compiler. The check
-compares the binaries to the committed sets and verifies the U2 and PT domain
-matches in route order. The Sub-Store harness exercises the file script with
-fictional artifacts, including missing regions and incompatible TLS pins.
-The Linux checks keep `auto_redirect`; on macOS, turn that flag off only in the
-generated copies. Core checks construct the configs without starting sing-box.
-The candidate workflow runs only on non-main branch pushes and has read-only
-repository permissions.
-
-While the change is branch-only, rollback is leaving the branch unapplied.
-If the change is later promoted, keep the prior template/script revision and the
-last known-good generated profile together. Revert the candidate commit and
-restore the prior pair before regenerating. If a device has already switched,
-validate the saved profile and restore it using the existing MomoPilot rollback
-flow. Live resolution, node failover and TUN traffic require device acceptance
-after approval.
+`COMPILER` 使用 1.14.3，`CORE` 使用 1.14.7。Linux CI 对两份配置保留 `auto_redirect`。此前的 Linux 审查已归档在 [基线测试说明](https://github.com/chinahhy/clash-rules/blob/f25103c79471bc4d1db3f2a788dded0c9bb5fe9b/test/README.md)。
