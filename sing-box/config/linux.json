@@ -177,8 +177,7 @@
     "store": "chrome"
   },
   "ntp": {
-    "enabled": true,
-    "server": "time.apple.com"
+    "enabled": false
   },
   "log": {
     "disabled": false,
