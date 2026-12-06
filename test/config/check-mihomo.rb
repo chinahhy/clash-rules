@@ -25,13 +25,20 @@ synthetic = [
   { 'name' => '测试 日本 01', 'type' => 'socks5', 'server' => '192.0.2.10', 'port' => 1080 },
   { 'name' => '测试 美国 02', 'type' => 'trojan', 'server' => '192.0.2.20', 'port' => 443,
     'password' => 'fixture', 'sni' => 'us.fixture.invalid', 'skip-cert-verify' => false },
-  { 'name' => '测试假直连', 'type' => 'direct' },
+  { 'name' => 'Direct fixture', 'type' => 'direct' },
+  { 'name' => '订阅到期 1 天', 'type' => 'socks5', 'server' => '192.0.2.30', 'port' => 1080 },
 ]
 
-{ shared: shared, download: download, empty: Marshal.load(Marshal.dump(download)) }.each do |name, config|
+{ shared: shared, download: download, empty: download, filtered: download }.each do |name, template|
+  config = Marshal.load(Marshal.dump(template))
+  expected_reject = [:empty, :filtered].include?(name)
   scratch = File.expand_path(name.to_s, directory)
   FileUtils.mkdir_p(scratch)
-  config['proxies'] = name == :empty ? [] : synthetic
+  config['proxies'] = case name
+                      when :empty then []
+                      when :filtered then synthetic.drop(2)
+                      else synthetic
+                      end
   config.fetch('rule-providers').each do |tag, provider|
     source = provider['url'].split('/mihomo/rules/', 2).last
     if source != provider['url']
@@ -78,12 +85,12 @@ synthetic = [
     end
     abort "Mihomo fixture controller unavailable: #{name}" unless response.is_a?(Net::HTTPSuccess)
     state = JSON.parse(response.body).fetch('proxies').fetch(auto)
-    expected = name == :empty ? ['REJECT'] : synthetic.first(2).map { |node| node.fetch('name') }.sort
+    expected = expected_reject ? ['REJECT'] : synthetic.first(2).map { |node| node.fetch('name') }.sort
     abort "Unexpected #{name} group: #{state['all']}" unless state.fetch('all').sort == expected
-    abort 'Empty group selected a non-reject outbound' if name == :empty && state['now'] != 'REJECT'
+    abort 'Empty group selected a non-reject outbound' if expected_reject && state['now'] != 'REJECT'
   ensure
     Process.kill('TERM', pid)
     Process.wait(pid)
   end
 end
-puts 'PASS: shared, download and empty Mihomo configurations'
+puts 'PASS: shared, download, empty and filtered Mihomo configurations'

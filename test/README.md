@@ -45,7 +45,7 @@ https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs
 https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/codex/substore-profile-review/mihomo/config/overwrite_download.yaml#noCache
 ```
 
-在「下载用」文件的测试副本中选择原 `下载用` 组合，只替换 YAML 覆写。检查生成结果含该组合的 `proxies`、单个测速组和结尾代理规则。使用本机 `127.0.0.1:17890` 完成三个视频服务的下载测试。候选使用明确定义的节点 DNS 引导，目标 DNS 走代理，未启用 TUN 与控制端口。空组应选择 `REJECT`。高速稳定和全家福继续使用共享覆写；它的地区组、测速频率、FakeIP 过滤及控制面板设置都与下载候选不同。
+在「下载用」文件的测试副本中选择原 `下载用` 组合，只替换 YAML 覆写。检查生成结果含该组合的 `proxies`、单个测速组和结尾代理规则。使用本机 `127.0.0.1:17890` 完成三个视频服务的下载测试。候选使用明确定义的节点 DNS 引导，目标 DNS 走代理，未启用 TUN 与控制端口。空组应选择 `REJECT`。高速稳定和全家福继续使用共享覆写。共享模板的日本组每 60 秒测试，其余地区组每 300 秒，默认持续测试；模板仍开启 TUN 和 LAN 监听，FakeIP 黑名单含通配 `*`。这些是仓库模板的值，客户端最终生效值以各自生成配置为准。
 
 ## 离线复现
 
@@ -59,7 +59,7 @@ done
 ruby test/config/check-mihomo.rb "$MIHOMO" "$MIHOMO_CONFIGS"
 ```
 
-`CORE` 使用 sing-box 1.14.7，`MIHOMO` 使用 Mihomo 1.19.34，两个输出目录使用空的临时目录。仅用合成节点和仓库规则。第三方规则在离线检查中以保留地址替代，真实远程下载、TLS 握手与下载性能需终端验收。macOS 只在生成副本中关闭 Linux 专用 `auto_redirect`。Mihomo 测试会短暂启动一个本机回环控制器以确认实际组成员与空组拒绝。
+`CORE` 使用 sing-box 1.14.7，`MIHOMO` 使用 Mihomo 1.19.34，两个输出目录使用空的临时目录。仅用合成节点和仓库规则。第三方规则在离线检查中以保留地址替代，真实远程下载、TLS 握手与下载性能需终端验收。macOS 只在生成副本中关闭 Linux 专用 `auto_redirect`。Mihomo 测试会短暂启动一个本机回环控制器以确认实际组成员，以及空订阅和节点全部被筛掉时均选择 `REJECT`。
 
 恢复时在测试客户端选回原订阅，停止候选进程，保留原基础文件、脚本及组合的配对。
 
