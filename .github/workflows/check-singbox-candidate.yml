@@ -53,7 +53,7 @@ jobs:
           "$core" check -D "$configs" -c "$configs/linux-generated.json"
           "$core" check -D "$configs" -c "$configs/linux-partial.json"
           node test/config/check-profiles.cjs "$configs"
-          for profile in download test iphone windows; do
+          for profile in download test iphone iphone-hk windows; do
             "$core" check -D "$configs" -c "$configs/$profile.json"
           done
       - name: 校验 Mihomo 共享和下载覆写

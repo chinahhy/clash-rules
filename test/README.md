@@ -18,15 +18,20 @@ https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs
 - Linux TUN 保留透明接管并直接声明 DNS 劫持。混合口改为 `127.0.0.1:6666`，缓存使用独立的 `download-cache.db`，候选去掉原模板的面板和管理 API。若现有下载器从另一台机器访问混合端口，先在测试环境核对接入方式；切这个候选会改变该接入。
 - 先检查生成配置只有一个测速组且非空，再分别完成 Telegram、YouTube 和 X 的实际下载。用长文件确认测速切换期间已有入站连接表现，新连接在节点失效时切换或失败。空组合应在生成阶段报错。
 
-### singbox-iphone
+### singbox-iphone 独立候选（iOS）
+
+远程 JSON 和脚本必须成对使用。默认组合仍为 singbox，保留原文件作回退。
 
 ```text
-https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/codex/substore-profile-review/sing-box/config/iphone.json#noCache
-https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/sing-box/config/template.js#noCache
+https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/codex/singbox-iphone/sing-box/config/iphone.json#noCache
+https://gh-proxy.com/https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/codex/singbox-iphone/sing-box/config/template_iphone.js#noCache
 ```
 
-- 候选只换 iPhone JSON。共享脚本继续读取 `singbox`。部分原先默认落到首个地区的服务改为默认自动选择，缺节点的地区仍拒绝，仍可手动选择地区。测速组超过 10 分钟空闲停止周期探测，已有入站连接不因测速切换而主动中断。保留 DNS、PT、推送嗅探例外和原有直连选项。
-- 先在客户端日志或关于页面确认实际内核，再导入副本。核对缓存的服务选择，分别测试 Wi-Fi、蜂窝、切换、锁屏恢复与推送。桌面内核校验只覆盖配置结构；手机的 VPN 和后台行为需实机验证。
+- 全局 600s、地区和 AI 900s；空闲 10m/20m，100ms 容差，不主动断开旧连接。保留原业务组，删除独立直连测速辅助组。
+- DNS 保留 ali、google、fakeip；Google DoH 默认使用全局自动组，PT 用国内 DNS，Apple 推送在规则模式下显式直连。继续使用现有 DNS 分流、IPv4 优先及 iOS TUN/回环混合代理。
+- AI 自动池从 US/SG/JP/TW/UK 地区组收集节点，排除香港组成员（按订阅名称识别，并非真实出口地域检测）；美国组保留 SCHOT/SCWL 来源限制。空池拒绝，不降级到直连或全局自动。GiffGaff 仅英国，PT 仅直连。
+- 脚本拒绝重复/冲突标签，剔除 1.14 不支持的整证书指纹及依赖缺失节点，不删实际证书指纹值；保留公钥指纹。空订阅停止生成。
+- CI 使用 1.14.7 Linux 核心构造配置，覆盖全地区及仅香港候选和 Linux/Windows 等回归。iPhone 实际核心版本未知，VPN 启动、蜂窝/Wi-Fi 切换、DNS、推送和实际耗电须手机实测。失败切回原 singbox-iphone，不修改生产模板。
 
 ### singbox-test
 

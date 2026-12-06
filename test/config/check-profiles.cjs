@@ -128,22 +128,47 @@ async function main() {
     /隔离模板/,
   );
 
-  const iphone = await generate('sing-box/config', 'iphone', 'template', 'singbox', [socks]);
-  assert.deepEqual(group(iphone, '🇭🇰 香港节点').outbounds, ['无可用代理']);
-  assert.equal(group(iphone, '📹 YouTube').default, sharedAuto);
-  assert.equal(group(iphone, '🫆 ChatGPT').default, sharedAuto);
-  assert.equal(group(iphone, '👹 PT').default, '直连');
-  for (const item of iphone.outbounds.filter(node => node.type === 'urltest' && node.tag !== '延迟辅助')) {
-    assert.equal(item.idle_timeout, '10m');
-    assert.equal(item.interrupt_exist_connections, false);
+  const iphoneBuild = (nodes, endpoints = []) => generate('sing-box/config', 'iphone', 'template_iphone', 'singbox', nodes, endpoints);
+  const hk = {...socks, tag:'香港 01'};
+  const mixed = {...socks, tag:'香港 日本 02'};
+  const iphone = await iphoneBuild([socks,trojan,hk,mixed,pinned,downstream,missing], [endpoint]);
+  const aiAuto = '🤖 AI 自动选择';
+  assert.deepEqual(new Set(group(iphone, aiAuto).outbounds), new Set([socks.tag,trojan.tag,endpoint.tag]));
+  assert.equal(group(iphone,'🫆 ChatGPT').default, aiAuto);
+  for (const tag of ["🫆 ChatGPT","🧢 Gemini","🧶 Grok","👒 ClaudeCode","🤖 AI其它"]) {
+    assert.equal(group(iphone,tag).default,aiAuto);
+    assert(!group(iphone,tag).outbounds.includes(sharedAuto));
+    assert(!group(iphone,tag).outbounds.includes('🇭🇰 香港节点'));
   }
+  assert.equal(group(iphone,'📹 YouTube').default, sharedAuto);
+  assert.equal(group(iphone,'DNS出站').default,sharedAuto);
+  assert.deepEqual(group(iphone,'👹 PT').outbounds,['直连']);
+  assert.equal(group(iphone,'💠 GiffGaff').default,'🇬🇧 英国节点');
+  assert.deepEqual(iphone.dns.servers.map(x=>x.tag),['ali','google','fakeip']);
+  assert(iphone.dns.rules.some(x=>x.rule_set==='pt_domain' && x.server==='ali'));
+  assert(iphone.dns.rules.findIndex(x=>x.rule_set==='pt_domain' && x.query_type?.includes('HTTPS')) < iphone.dns.rules.findIndex(x=>x.action==='reject' && x.query_type?.includes('HTTPS')));
+  assert(iphone.route.rules.some(x=>x.domain_suffix?.includes('push.apple.com') && x.outbound==='直连'));
+  for (const item of iphone.outbounds.filter(node => node.type === 'urltest')) {
+    assert.equal(item.interval,item.tag===sharedAuto?'600s':'900s');
+    assert.equal(item.idle_timeout,item.tag===sharedAuto?'10m':'20m');
+    assert.equal(item.interrupt_exist_connections,false);
+  }
+  assert.deepEqual(group(iphone,trojan.tag).tls,trojan.tls);
+  assert(!iphone.outbounds.some(x=>[pinned.tag,downstream.tag,missing.tag].includes(x.tag)));
+  const iphoneHK = await iphoneBuild([hk]);
+  assert.deepEqual(group(iphoneHK,aiAuto).outbounds,['无可用代理']);
+  assert.deepEqual(group(iphoneHK,'🇯🇵 日本节点').outbounds,['无可用代理']);
+  assert.deepEqual(group(iphoneHK,'🌐 全部节点').outbounds,[hk.tag]);
+  await assert.rejects(iphoneBuild([]),/没有可用代理节点/);
+  await assert.rejects(iphoneBuild([hk,{...hk}]),/标签重复/);
+  await assert.rejects(generate('sing-box/config','linux','template_iphone','singbox',[hk]),/配对 iPhone/);
   const windows = await generate('sing-box/config', 'windows', 'template', 'singbox', [socks]);
   assert.deepEqual(group(windows, sharedAuto).outbounds, [socks.tag]);
 
   const directory = process.argv[2];
   if (directory) {
     fs.mkdirSync(directory, { recursive: true });
-    for (const [profile, config] of Object.entries({ download: dl, test, iphone, windows })) {
+    for (const [profile, config] of Object.entries({ download: dl, test, iphone, 'iphone-hk': iphoneHK, windows })) {
       fs.writeFileSync(path.join(directory, profile + '.json'), JSON.stringify(localFixture(config, profile), null, 2));
     }
   }
