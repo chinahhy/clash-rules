@@ -1,0 +1,189 @@
+# ClashMi iOS 专用覆写模板 v0.1（候选）
+# Sub-Store 文件类型：mihomo 配置；组合订阅：singbox_all
+# 不含真实节点，不可直接作为完整订阅导入 ClashMi。
+# TUN、端口与控制器由 ClashMi 自身管理；不继承 Linux auto-redirect。
+mode: rule
+allow-lan: false
+bind-address: "127.0.0.1"
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+log-level: warning
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+sniffer:
+  enable: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - "Mijia Cloud"
+    - "+.push.apple.com"
+
+dns:
+  enable: true
+  cache-algorithm: arc
+  ipv6: false
+  prefer-h3: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.0/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - "+.lan"
+    - "+.local"
+    - "+.home.arpa"
+    - "+.localhost"
+    - "+.in-addr.arpa"
+    - "+.ip6.arpa"
+    - "+.push.apple.com"
+    - "+.market.xiaomi.com"
+    - "rule-set:private_domain"
+    - "rule-set:cn_domain"
+    - "rule-set:apple_domain"
+  default-nameserver: [223.5.5.5, 119.29.29.29]
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  nameserver-policy:
+    "rule-set:cn_domain,apple_domain":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+    "+.push.apple.com": https://dns.alidns.com/dns-query
+  nameserver:
+    - "https://1.1.1.1/dns-query#DNS"
+    - "https://8.8.8.8/dns-query#DNS"
+
+# Sub-Store 动态注入 proxies；不要将真实节点写入仓库。
+proxy-groups:
+  - {"name":"🫎 Proxy","type":"select","proxies":["♻️ 自动选择","🇭🇰 香港节点","🇹🇼 台湾节点","🇯🇵 日本节点","🇸🇬 狮城节点","🇺🇲 美国节点","🇬🇧 英国节点","🌐 全部节点"]}
+  - {"name":"🫆 ChatGPT","type":"select","proxies":["🇺🇲 美国节点","🇸🇬 狮城节点","🇯🇵 日本节点","🇹🇼 台湾节点","🇬🇧 英国节点"]}
+  - {"name":"🧢 Gemini","type":"select","proxies":["🇺🇲 美国节点","🇸🇬 狮城节点","🇯🇵 日本节点","🇹🇼 台湾节点","🇬🇧 英国节点"]}
+  - {"name":"🤖 AI其它","type":"select","proxies":["🇺🇲 美国节点","🇸🇬 狮城节点","🇯🇵 日本节点","🇹🇼 台湾节点","🇬🇧 英国节点"]}
+  - {"name":"📹 YouTube","type":"select","proxies":["🫎 Proxy","♻️ 自动选择","🇭🇰 香港节点","🇹🇼 台湾节点","🇯🇵 日本节点","🇸🇬 狮城节点","🇺🇲 美国节点","🇬🇧 英国节点","🌐 全部节点"]}
+  - {"name":"📲 Telegram","type":"select","proxies":["🫎 Proxy","♻️ 自动选择","🇭🇰 香港节点","🇹🇼 台湾节点","🇯🇵 日本节点","🇸🇬 狮城节点","🇺🇲 美国节点","🇬🇧 英国节点","🌐 全部节点"]}
+  - {"name":"🦀 Twitter","type":"select","proxies":["🫎 Proxy","♻️ 自动选择","🇭🇰 香港节点","🇹🇼 台湾节点","🇯🇵 日本节点","🇸🇬 狮城节点","🇺🇲 美国节点","🇬🇧 英国节点","🌐 全部节点"]}
+  - {"name":"🍎 Apple","type":"select","proxies":["DIRECT"]}
+  - {"name":"🪟 Microsoft","type":"select","proxies":["DIRECT","🫎 Proxy","♻️ 自动选择","🇭🇰 香港节点","🇹🇼 台湾节点","🇯🇵 日本节点","🇸🇬 狮城节点","🇺🇲 美国节点","🇬🇧 英国节点","🌐 全部节点"]}
+  - {"name":"💠 GiffGaff","type":"select","proxies":["🇬🇧 英国节点"]}
+  - {"name":"👹 PT","type":"select","proxies":["DIRECT"]}
+  - {"name":"🐟 漏网之鱼","type":"select","proxies":["🫎 Proxy","♻️ 自动选择","🇭🇰 香港节点","🇹🇼 台湾节点","🇯🇵 日本节点","🇸🇬 狮城节点","🇺🇲 美国节点","🇬🇧 英国节点","🌐 全部节点"]}
+  - {"name":"DNS","type":"select","proxies":["🫎 Proxy"],"hidden":true}
+  - {"name":"♻️ 自动选择","type":"url-test","include-all":true,"interval":600,"tolerance":100,"lazy":true,"timeout":5000,"max-failed-times":3,"url":"https://www.gstatic.com/generate_204","expected-status":204,"empty-fallback":"REJECT","exclude-filter":"(?i)直连|剩余|流量|套餐|官网|到期|过期|重置|公告|工单|客服|更新订阅"}
+  - {"name":"🇭🇰 香港节点","type":"url-test","include-all":true,"interval":900,"tolerance":100,"lazy":true,"timeout":5000,"max-failed-times":3,"url":"https://www.gstatic.com/generate_204","expected-status":204,"empty-fallback":"REJECT","exclude-filter":"(?i)直连|剩余|流量|套餐|官网|到期|过期|重置|公告|工单|客服|更新订阅","filter":"(?i)(香港|🇭🇰|hong[ -]?kong|(^|[^a-z])hk([^a-z]|$))"}
+  - {"name":"🇹🇼 台湾节点","type":"url-test","include-all":true,"interval":900,"tolerance":100,"lazy":true,"timeout":5000,"max-failed-times":3,"url":"https://www.gstatic.com/generate_204","expected-status":204,"empty-fallback":"REJECT","exclude-filter":"(?i)直连|剩余|流量|套餐|官网|到期|过期|重置|公告|工单|客服|更新订阅","filter":"(?i)(台湾|臺灣|台北|臺北|🇹🇼|taiwan|taipei|(^|[^a-z])tw([^a-z]|$))"}
+  - {"name":"🇯🇵 日本节点","type":"url-test","include-all":true,"interval":900,"tolerance":100,"lazy":true,"timeout":5000,"max-failed-times":3,"url":"https://www.gstatic.com/generate_204","expected-status":204,"empty-fallback":"REJECT","exclude-filter":"(?i)直连|剩余|流量|套餐|官网|到期|过期|重置|公告|工单|客服|更新订阅","filter":"(?i)(日本|东京|大阪|🇯🇵|japan|tokyo|osaka|(^|[^a-z])jp([^a-z]|$))"}
+  - {"name":"🇸🇬 狮城节点","type":"url-test","include-all":true,"interval":900,"tolerance":100,"lazy":true,"timeout":5000,"max-failed-times":3,"url":"https://www.gstatic.com/generate_204","expected-status":204,"empty-fallback":"REJECT","exclude-filter":"(?i)直连|剩余|流量|套餐|官网|到期|过期|重置|公告|工单|客服|更新订阅","filter":"(?i)(新加坡|狮城|🇸🇬|singapore|(^|[^a-z])sg([^a-z]|$))"}
+  - {"name":"🇺🇲 美国节点","type":"url-test","include-all":true,"interval":900,"tolerance":100,"lazy":true,"timeout":5000,"max-failed-times":3,"url":"https://www.gstatic.com/generate_204","expected-status":204,"empty-fallback":"REJECT","exclude-filter":"(?i)直连|剩余|流量|套餐|官网|到期|过期|重置|公告|工单|客服|更新订阅","filter":"(?i)(美国|美國|🇺🇸|🇺🇲|united[ -]?states|(^|[^a-z])(us|usa)([^a-z]|$))"}
+  - {"name":"🇬🇧 英国节点","type":"url-test","include-all":true,"interval":900,"tolerance":100,"lazy":true,"timeout":5000,"max-failed-times":3,"url":"https://www.gstatic.com/generate_204","expected-status":204,"empty-fallback":"REJECT","exclude-filter":"(?i)直连|剩余|流量|套餐|官网|到期|过期|重置|公告|工单|客服|更新订阅","filter":"(?i)(英国|英國|伦敦|倫敦|🇬🇧|united[ -]?kingdom|great[ -]?britain|london|(^|[^a-z])(uk|gb)([^a-z]|$))"}
+  - {"name":"🌐 全部节点","type":"select","include-all":true,"empty-fallback":"REJECT","exclude-filter":"(?i)直连|剩余|流量|套餐|官网|到期|过期|重置|公告|工单|客服|更新订阅"}
+
+rules:
+- RULE-SET,reject_domain,REJECT
+- RULE-SET,reject_ip,REJECT
+- RULE-SET,private_domain,DIRECT
+- RULE-SET,private_ip,DIRECT,no-resolve
+- DOMAIN-SUFFIX,push.apple.com,DIRECT
+- RULE-SET,pt_domain,👹 PT
+- RULE-SET,chatgpt_domain,🫆 ChatGPT
+- RULE-SET,github_domain,🫎 Proxy
+# Copilot附件例外：先于宽泛的 windows.net 直连规则
+- DOMAIN-SUFFIX,copilotprodattachments.blob.core.windows.net,🤖 AI其它
+- RULE-SET,direct_domain,DIRECT
+- RULE-SET,youtube_domain,📹 YouTube
+- RULE-SET,gemini_domain,🧢 Gemini
+- RULE-SET,google_domain,🫎 Proxy
+- RULE-SET,docker_domain,🫎 Proxy
+- RULE-SET,claude_domain,🤖 AI其它
+- RULE-SET,grok_domain,🤖 AI其它
+- RULE-SET,ai_other_domain,🤖 AI其它
+- RULE-SET,slack_domain,🫎 Proxy
+- RULE-SET,giffgaff_domain,💠 GiffGaff
+- RULE-SET,whatsapp_domain,🫎 Proxy
+- RULE-SET,reddit_domain,🫎 Proxy
+- RULE-SET,discord_domain,🫎 Proxy
+- RULE-SET,byte_domain,🫎 Proxy
+- RULE-SET,onedrive_domain,🪟 Microsoft
+- RULE-SET,cloudflare_domain,🫎 Proxy
+- RULE-SET,proxy_domain,🫎 Proxy
+- RULE-SET,twitter_domain,🦀 Twitter
+- RULE-SET,apple_domain,🍎 Apple
+- RULE-SET,microsoft_domain,🪟 Microsoft
+- RULE-SET,tiktok_domain,🫎 Proxy
+- RULE-SET,instagram_domain,🫎 Proxy
+- RULE-SET,speedtest_domain,DIRECT
+- RULE-SET,telegram_domain,📲 Telegram
+- RULE-SET,facebook_domain,🫎 Proxy
+- RULE-SET,netflix_domain,🫎 Proxy
+- RULE-SET,paypal_domain,🫎 Proxy
+- RULE-SET,steam_domain,DIRECT
+- RULE-SET,pornhub_domain,🫎 Proxy
+- RULE-SET,google_ip,🫎 Proxy,no-resolve
+- RULE-SET,twitter_ip,🦀 Twitter,no-resolve
+- RULE-SET,netflix_ip,🫎 Proxy,no-resolve
+- RULE-SET,telegram_ip,📲 Telegram,no-resolve
+- RULE-SET,gfw_domain,🫎 Proxy
+- RULE-SET,geolocation-!cn,🫎 Proxy
+- RULE-SET,cn_domain,DIRECT
+- RULE-SET,cn_ip,DIRECT
+- MATCH,🐟 漏网之鱼
+
+rule-anchor:
+  ip: &ip {type: http, interval: 86400, proxy: "🫎 Proxy", behavior: ipcidr, format: mrs}
+  domain: &domain {type: http, interval: 86400, proxy: "🫎 Proxy", behavior: domain, format: mrs}
+  class: &class {type: http, interval: 86400, proxy: "🫎 Proxy", behavior: classical, format: text}
+  domain_text: &domain_text {type: http, interval: 86400, proxy: "🫎 Proxy", behavior: domain, format: text}
+rule-providers:
+  reject_domain: {<<: *class, url: "https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/reject_domain.list", path: "./rule_provider/reject_domain"}
+  reject_ip: {<<: *class, url: "https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/reject_ip.list", path: "./rule_provider/reject_ip"}
+  pt_domain: {<<: *class, url: "https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/PT.list", path: "./rule_provider/pt_domain"}
+  direct_domain: {<<: *class, url: "https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/Direct.list", path: "./rule_provider/direct_domain"}
+  docker_domain: {<<: *class, url: "https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/Docker.list", path: "./rule_provider/docker_domain"}
+  proxy_domain: {<<: *class, url: "https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/Proxy.list", path: "./rule_provider/proxy_domain"}
+  chatgpt_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/openai.mrs", path: "./rule_provider/chatgpt_domain"}
+  claude_domain: {<<: *class, url: "https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/Claude.list", path: "./rule_provider/claude_domain"}
+  gemini_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/google-gemini.mrs", path: "./rule_provider/gemini_domain"}
+  grok_domain: {<<: *class, url: "https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/Grok.list", path: "./rule_provider/grok_domain"}
+  ai_other_domain: {<<: *class, url: "https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/AI-other.list", path: "./rule_provider/ai_other_domain"}
+  reddit_domain: {<<: *domain, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/reddit.mrs", path: "./rule_provider/reddit_domain"}
+  discord_domain: {<<: *domain, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/discord.mrs", path: "./rule_provider/discord_domain"}
+  byte_domain: {<<: *class, url: "https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/byte-muse.list", path: "./rule_provider/byte_domain"}
+  private_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs", path: "./rule_provider/private_domain"}
+  youtube_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs", path: "./rule_provider/youtube_domain"}
+  google_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs", path: "./rule_provider/google_domain"}
+  google_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs", path: "./rule_provider/google_ip"}
+  twitter_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.mrs", path: "./rule_provider/twitter_domain"}
+  twitter_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/twitter.mrs", path: "./rule_provider/twitter_ip"}
+  github_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs", path: "./rule_provider/github_domain"}
+  telegram_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs", path: "./rule_provider/telegram_domain"}
+  instagram_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.mrs", path: "./rule_provider/instagram_domain"}
+  telegram_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs", path: "./rule_provider/telegram_ip"}
+  netflix_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.mrs", path: "./rule_provider/netflix_ip"}
+  steam_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs", path: "./rule_provider/steam_domain"}
+  facebook_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/facebook.mrs", path: "./rule_provider/facebook_domain"}
+  netflix_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs", path: "./rule_provider/netflix_domain"}
+  paypal_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs", path: "./rule_provider/paypal_domain"}
+  onedrive_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs", path: "./rule_provider/onedrive_domain"}
+  microsoft_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs", path: "./rule_provider/microsoft_domain"}
+  apple_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.mrs", path: "./rule_provider/apple_domain"}
+  speedtest_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ookla-speedtest.mrs", path: "./rule_provider/speedtest_domain"}
+  giffgaff_domain: {<<: *class, url: "https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/main/mihomo/rules/giffgaff.list", path: "./rule_provider/giffgaff_domain"}
+  slack_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/meta/geo/geosite/slack.mrs", path: "./rule_provider/slack_domain"}
+  whatsapp_domain: {<<: *domain, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/whatsapp.mrs", path: "./rule_provider/whatsapp_domain"}  
+  tiktok_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs", path: "./rule_provider/tiktok_domain"}
+  cloudflare_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare.mrs", path: "./rule_provider/cloudflare_domain"}
+  pornhub_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pornhub.mrs", path: "./rule_provider/pornhub_domain"}
+  private_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs"}
+  gfw_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.mrs", path: "./rule_provider/gfw_domain"}
+  geolocation-!cn: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs", path: "./rule_provider/geolocation-!cn"}
+  cn_domain: {<<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs", path: "./rule_provider/cn_domain"}
+  cn_ip: {<<: *ip, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs", path: "./rule_provider/cn_ip"}
