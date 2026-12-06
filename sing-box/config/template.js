@@ -87,6 +87,25 @@ if (url) {
 data = JSON.parse(data)
 outbounds = data.outbounds ?? []
 endpoints = data.endpoints ?? []
+
+// 仅对订阅中使用域名的代理出站禁用乐观 DNS 缓存。
+// 保留正常 TTL 缓存、原有 DNS 服务器及解析参数；不影响网站 DNS。
+// 仅在模板开启乐观缓存且已有明确的域名解析器时生效。
+let freshResolvers = 0
+if (config.dns?.optimistic === true || config.dns?.optimistic?.enabled === true) {
+  for (const node of outbounds) {
+    const server = node?.server
+    if (typeof server !== 'string' || !server || server.includes(':') ||
+        /^\d+(?:\.\d+){3}\.?$/.test(server) || node.detour) continue
+    const resolver = node.domain_resolver ?? config.route?.default_domain_resolver
+    const options = typeof resolver === 'string' ? { server: resolver } : resolver
+    if (!options || typeof options.server !== 'string' || !options.server) continue
+    node.domain_resolver = { ...options, disable_optimistic_cache: true }
+    freshResolvers += 1
+  }
+}
+if (freshResolvers) log(`代理入口：${freshResolvers} 个域名出站禁用乐观 DNS 缓存`)
+
 proxies = [...outbounds, ...endpoints]
 log(`获取到 ${outbounds.length} 个节点, ${endpoints.length} 个端点`)
 
