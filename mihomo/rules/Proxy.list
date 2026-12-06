@@ -112,6 +112,7 @@ DOMAIN-SUFFIX,wikipedia.org
 DOMAIN-SUFFIX,openclawlab.com
 
 # PT、Tracker与Usenet（按原清单归纳）
+# U2（u2.dmhy.org）：由 dmhy.org 后缀规则覆盖，保持代理访问。
 DOMAIN-SUFFIX,dmhy.org
 DOMAIN-SUFFIX,leech.ie
 DOMAIN-SUFFIX,dmhy.best
