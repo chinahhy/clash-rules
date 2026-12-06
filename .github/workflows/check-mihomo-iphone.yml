@@ -1,0 +1,29 @@
+name: ClashMi iOS template check
+on:
+  push:
+    branches: [codex/mihomo-iphone]
+    paths:
+      - mihomo/config/iphone.yaml
+      - test/config/check-mihomo-iphone.py
+      - .github/workflows/check-mihomo-iphone.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate with real Mihomo v1.19.31
+        run: |
+          set -eu
+          python3 -m pip install --user --break-system-packages PyYAML==6.0.2
+          curl -fsSL --retry 2 https://github.com/MetaCubeX/mihomo/releases/download/v1.19.31/mihomo-linux-amd64-v1.19.31.gz -o "$RUNNER_TEMP/mihomo.gz"
+          echo "d5e74bbddbdfff49a1aef7775bf5911da59f0d7196ed509a0ac914b3653dd5f1  $RUNNER_TEMP/mihomo.gz" | sha256sum -c -
+          gzip -dc "$RUNNER_TEMP/mihomo.gz" > "$RUNNER_TEMP/mihomo"
+          chmod +x "$RUNNER_TEMP/mihomo"
+          "$RUNNER_TEMP/mihomo" -v
+          python3 test/config/check-mihomo-iphone.py "$RUNNER_TEMP/iphone" "$RUNNER_TEMP/mihomo"
