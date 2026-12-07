@@ -70,8 +70,9 @@
       "type": "urltest",
       "outbounds": [],
       "url": "https://clients1.google.com/generate_204",
-      "interval": "300s",
-      "tolerance": 100,
+      "interval": "2m",
+      "tolerance": 50,
+      "idle_timeout": "10m",
       "interrupt_exist_connections": false
     },
     {

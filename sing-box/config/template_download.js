@@ -2,7 +2,8 @@
 // https://github.com/xream/scripts/blob/fb62d1d8f23774bb34d4487a2141c9c470466096/surge/modules/sub-store-scripts/sing-box/template.js
 // Sub-Store 脚本操作链接：
 // https://raw.githubusercontent.com/chinahhy/clash-rules/main/sing-box/config/template_download.js
-// 默认读取组合订阅 singbox_download，匹配自动选择、全部节点和六个地区组。
+// 默认读取组合订阅 singbox_download；下载专用配置仅使用 🚀 自动优选。
+// 下载优选：每 2 分钟测速，50ms 容差，10 分钟空闲超时，不主动中断已有入站连接。
 // 面向 sing-box 1.14：跳过需 1.15 整证书指纹校验的节点及依赖它们的节点。
 // 可通过链接参数覆盖 name、type、outbound；不在日志中输出节点数据或订阅 URL。
 log(`🚀 开始`)
@@ -143,6 +144,21 @@ config.outbounds.map(outbound => {
 const downloadAuto = config.outbounds.find(outbound => outbound.tag === '🚀 自动优选')
 if (downloadAuto && (!Array.isArray(downloadAuto.outbounds) || downloadAuto.outbounds.length === 0)) {
   throw new Error('下载代理组没有可用节点，已停止生成配置；请检查组合订阅和节点兼容性')
+}
+
+// 与 linux_download.json 同步，避免旧版模板缓存覆盖下载测速策略。
+// 仅针对专用组，不修改其它组、DNS、路由或节点数据。
+if (downloadAuto) {
+  if (downloadAuto.type !== 'urltest') {
+    throw new Error('下载自动优选组必须使用 urltest')
+  }
+  Object.assign(downloadAuto, {
+    url: 'https://clients1.google.com/generate_204',
+    interval: '2m',
+    tolerance: 50,
+    idle_timeout: '10m',
+    interrupt_exist_connections: false,
+  })
 }
 
 const compatible_outbound = {

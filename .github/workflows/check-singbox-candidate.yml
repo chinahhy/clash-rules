@@ -48,6 +48,9 @@ jobs:
           python3 'sing-box/规则自动更新/检查配置.py'
           node test/config/check-template.cjs
           node test/config/check-linux-candidate.cjs "$configs" "$core" "$rules"
+          node test/config/check-download.cjs "$configs"
           "$core" version
           "$core" check -D "$configs" -c "$configs/linux-generated.json"
           "$core" check -D "$configs" -c "$configs/linux-partial.json"
+          "$core" check -D "$configs" -c "$configs/download-generated.json"
+          "$core" check -D "$configs" -c "$configs/download-partial.json"
