@@ -6,6 +6,7 @@
 # ==================== 域名 / 常用 ====================
 
 # 开发工具与软件分发
+DOMAIN-SUFFIX,bun.com
 DOMAIN-SUFFIX,keka.io
 DOMAIN-SUFFIX,0210.net
 DOMAIN-SUFFIX,akams.cn
@@ -59,6 +60,7 @@ DOMAIN-SUFFIX,pythonhosted.org
 DOMAIN-SUFFIX,packagecontrol.io
 DOMAIN-SUFFIX,programmer.com.cn
 DOMAIN-SUFFIX,programmer.net.cn
+DOMAIN-SUFFIX,xcodereleases.com
 DOMAIN-SUFFIX,immersivetranslate.com
 
 # 影音、字幕与媒体资料
