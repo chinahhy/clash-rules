@@ -3,7 +3,7 @@
 // Sub-Store 脚本操作链接：
 // https://raw.githubusercontent.com/chinahhy/clash-rules/refs/heads/codex/singbox-iphone/sing-box/config/template_iphone.js
 // 默认读取组合订阅 singbox；Sub-Store 负责地区、编号与无效节点过滤。
-// 自动选择接收组合订阅的兼容代理节点；iOS 独立规则；AI 自动池只接受五个指定地区，不含香港。
+// 自动选择接收组合订阅的兼容代理节点；iOS 独立规则；AI 和 TikTok 共用五区池，通用服务共用含香港的六区池。
 // 说明：sub-store 2.34 的脚本操作会忽略 arguments 参数，无法用一份脚本 + 参数实现差异化，故独立成文件。
 // 可通过链接参数覆盖 name、type、outbound；不在日志中输出节点数据或订阅 URL。
 log(`🚀 开始`)
@@ -169,11 +169,13 @@ const outboundRules = outbound
 
 log(`④ outbound 插入节点并检查代理组`)
 const blockTag = '无可用代理'
+const aiTag = '🤖 AI 自动选择'
+const wideTag = '⚡ 六区优选'
 let needsBlock = false
 config.outbounds ??= []
 for (const group of config.outbounds) {
   if (group.type !== 'selector' && group.type !== 'urltest') continue
-  if (group.tag === '🤖 AI 自动选择') continue // 专用 AI 池由地区组交集构建，不接受通用自动组
+  if (group.tag === aiTag || group.tag === wideTag) continue
   const tags = new Set(group.outbounds ?? [])
   for (const [outboundRegex, tagRegex] of outboundRules) {
     if (!outboundRegex.test(group.tag)) continue
@@ -193,16 +195,28 @@ for (const group of config.outbounds) {
   }
   group.outbounds = [...tags]
 }
-// 从允许的地区组中收集真实节点；排除任何命中香港组的节点。
-const aiRegions = ["🇺🇲 美国节点","🇸🇬 狮城节点","🇯🇵 日本节点","🇹🇼 台湾节点","🇬🇧 英国节点"]
-const hkMembers = new Set(config.outbounds.find(o => o.tag === '🇭🇰 香港节点').outbounds)
-const aiPool = config.outbounds.find(o => o.tag === '🤖 AI 自动选择')
-const aiCandidates = new Set(aiRegions.flatMap(tag => config.outbounds.find(o => o.tag === tag).outbounds))
-aiPool.outbounds = [...aiCandidates].filter(tag => tag !== blockTag && !hkMembers.has(tag))
-if (!aiPool.outbounds.length) {
-  aiPool.outbounds = [blockTag]
-  needsBlock = true
-  log('AI 地区池为空：拒绝连接，不降级至香港或直连')
+// 仅汇总地区组内的真实节点。多地区标签冲突时，香港只进入六区池。
+const leaves = new Set(proxies.filter(n => !['selector', 'urltest'].includes(n.type)).map(n => n.tag))
+function region(tag) {
+  const group = config.outbounds.find(o => o.tag === tag)
+  if (group?.type !== 'urltest') throw new Error('缺少地区测速组 ' + tag)
+  return group.outbounds.filter(name => leaves.has(name) && name !== blockTag)
+}
+function assignPool(tag, members) {
+  const pool = config.outbounds.find(o => o.tag === tag)
+  if (pool?.type !== 'urltest') throw new Error('缺少测速组 ' + tag)
+  pool.outbounds = members.size ? [...members] : [blockTag]
+  if (!members.size) needsBlock = true
+}
+const hk = new Set(region('🇭🇰 香港节点'))
+const five = new Set()
+for (const tag of ['🇺🇲 美国节点', '🇸🇬 狮城节点', '🇯🇵 日本节点', '🇹🇼 台湾节点', '🇬🇧 英国节点']) {
+  for (const name of region(tag)) if (!hk.has(name)) five.add(name)
+}
+assignPool(aiTag, five)
+// 旧版 iPhone 模板只有五区池，分支更新期间仍允许生成。
+if (config.outbounds.some(o => o.tag === wideTag)) {
+  assignPool(wideTag, new Set([...five, ...hk]))
 }
 if (needsBlock) {
   if ([...config.outbounds, ...compatibleOutbounds, ...compatibleEndpoints].some(node => node.tag === blockTag)) {

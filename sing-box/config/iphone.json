@@ -124,43 +124,43 @@
       "tag": "📹 YouTube",
       "type": "selector",
       "outbounds": [
+        "⚡ 六区优选",
         "🇭🇰 香港节点",
         "🇯🇵 日本节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
-        "🇬🇧 英国节点",
-        "♻️ 自动选择"
+        "🇬🇧 英国节点"
       ],
-      "default": "♻️ 自动选择"
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "🍀 Google",
       "type": "selector",
       "outbounds": [
+        "⚡ 六区优选",
         "🇭🇰 香港节点",
         "🇯🇵 日本节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
-        "🇬🇧 英国节点",
-        "♻️ 自动选择"
+        "🇬🇧 英国节点"
       ],
-      "default": "♻️ 自动选择"
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "👨🏿‍💻 GitHub",
       "type": "selector",
       "outbounds": [
+        "⚡ 六区优选",
         "🇭🇰 香港节点",
         "🇯🇵 日本节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
-        "🇬🇧 英国节点",
-        "♻️ 自动选择"
+        "🇬🇧 英国节点"
       ],
-      "default": "♻️ 自动选择"
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "🫆 ChatGPT",
@@ -231,54 +231,58 @@
       "tag": "🦀 Twitter",
       "type": "selector",
       "outbounds": [
+        "⚡ 六区优选",
         "🇯🇵 日本节点",
         "🇹🇼 台湾节点",
         "🇭🇰 香港节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
-        "🇬🇧 英国节点",
-        "♻️ 自动选择"
+        "🇬🇧 英国节点"
       ],
-      "default": "♻️ 自动选择"
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "📲 Telegram",
       "type": "selector",
       "outbounds": [
+        "⚡ 六区优选",
         "🇭🇰 香港节点",
         "🇯🇵 日本节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
-        "🇬🇧 英国节点",
-        "♻️ 自动选择"
+        "🇬🇧 英国节点"
       ],
-      "default": "♻️ 自动选择"
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "☁️ CloudFlare",
       "type": "selector",
       "outbounds": [
-        "♻️ 自动选择",
+        "⚡ 六区优选",
+        "🇭🇰 香港节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
         "🇬🇧 英国节点",
         "🇯🇵 日本节点",
         "直连"
-      ]
+      ],
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "🐱 Instagram",
       "type": "selector",
       "outbounds": [
-        "♻️ 自动选择",
+        "⚡ 六区优选",
+        "🇭🇰 香港节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
         "🇬🇧 英国节点",
         "🇯🇵 日本节点"
-      ]
+      ],
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "👹 PT",
@@ -292,15 +296,15 @@
       "tag": "👟 Slack",
       "type": "selector",
       "outbounds": [
+        "⚡ 六区优选",
         "🇭🇰 香港节点",
         "🇯🇵 日本节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
-        "🇬🇧 英国节点",
-        "♻️ 自动选择"
+        "🇬🇧 英国节点"
       ],
-      "default": "♻️ 自动选择"
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "🕸️ Direct",
@@ -313,15 +317,15 @@
       "tag": "🚢 Docker",
       "type": "selector",
       "outbounds": [
+        "⚡ 六区优选",
         "🇭🇰 香港节点",
         "🇯🇵 日本节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
-        "🇬🇧 英国节点",
-        "♻️ 自动选择"
+        "🇬🇧 英国节点"
       ],
-      "default": "♻️ 自动选择"
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "💠 GiffGaff",
@@ -335,40 +339,44 @@
       "tag": "📞 Whatsapp",
       "type": "selector",
       "outbounds": [
+        "⚡ 六区优选",
         "🇭🇰 香港节点",
         "🇯🇵 日本节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
         "🇬🇧 英国节点",
-        "♻️ 自动选择",
         "直连"
       ],
-      "default": "♻️ 自动选择"
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "📌 Reddit",
       "type": "selector",
       "outbounds": [
-        "♻️ 自动选择",
+        "⚡ 六区优选",
+        "🇭🇰 香港节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
         "🇬🇧 英国节点",
         "🇯🇵 日本节点"
-      ]
+      ],
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "🎈 Discord",
       "type": "selector",
       "outbounds": [
-        "♻️ 自动选择",
+        "⚡ 六区优选",
+        "🇭🇰 香港节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
         "🇬🇧 英国节点",
         "🇯🇵 日本节点"
-      ]
+      ],
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "😉 Byte-Muse",
@@ -388,13 +396,15 @@
       "tag": "🧩 Facebook",
       "type": "selector",
       "outbounds": [
-        "♻️ 自动选择",
+        "⚡ 六区优选",
+        "🇭🇰 香港节点",
         "🇹🇼 台湾节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
         "🇬🇧 英国节点",
         "🇯🇵 日本节点"
-      ]
+      ],
+      "default": "⚡ 六区优选"
     },
     {
       "tag": "🦉 Steam",
@@ -439,16 +449,15 @@
       "tag": "🎵 TikTok",
       "type": "selector",
       "outbounds": [
+        "🤖 AI 自动选择",
         "🇯🇵 日本节点",
         "🇹🇼 台湾节点",
-        "🇭🇰 香港节点",
         "🇸🇬 狮城节点",
         "🇺🇲 美国节点",
         "🇬🇧 英国节点",
-        "♻️ 自动选择",
         "直连"
       ],
-      "default": "♻️ 自动选择"
+      "default": "🤖 AI 自动选择"
     },
     {
       "tag": "🎥 NETFLIX",
@@ -516,8 +525,8 @@
       "type": "urltest",
       "outbounds": [],
       "url": "https://clients1.google.com/generate_204",
-      "interval": "600s",
-      "tolerance": 100,
+      "interval": "300s",
+      "tolerance": 30,
       "idle_timeout": "10m",
       "interrupt_exist_connections": false
     },
@@ -526,8 +535,18 @@
       "type": "urltest",
       "outbounds": [],
       "url": "https://clients1.google.com/generate_204",
-      "interval": "900s",
-      "tolerance": 100,
+      "interval": "120s",
+      "tolerance": 1,
+      "idle_timeout": "20m",
+      "interrupt_exist_connections": false
+    },
+    {
+      "tag": "⚡ 六区优选",
+      "type": "urltest",
+      "outbounds": [],
+      "url": "https://clients1.google.com/generate_204",
+      "interval": "180s",
+      "tolerance": 10,
       "idle_timeout": "20m",
       "interrupt_exist_connections": false
     },
@@ -550,8 +569,8 @@
       "type": "urltest",
       "outbounds": [],
       "url": "https://clients1.google.com/generate_204",
-      "interval": "900s",
-      "tolerance": 100,
+      "interval": "180s",
+      "tolerance": 10,
       "idle_timeout": "20m",
       "interrupt_exist_connections": false
     },
@@ -560,8 +579,8 @@
       "type": "urltest",
       "outbounds": [],
       "url": "https://clients1.google.com/generate_204",
-      "interval": "900s",
-      "tolerance": 100,
+      "interval": "180s",
+      "tolerance": 10,
       "idle_timeout": "20m",
       "interrupt_exist_connections": false
     },
@@ -570,8 +589,8 @@
       "type": "urltest",
       "outbounds": [],
       "url": "https://clients1.google.com/generate_204",
-      "interval": "900s",
-      "tolerance": 100,
+      "interval": "180s",
+      "tolerance": 10,
       "idle_timeout": "20m",
       "interrupt_exist_connections": false
     },
@@ -580,8 +599,8 @@
       "type": "urltest",
       "outbounds": [],
       "url": "https://clients1.google.com/generate_204",
-      "interval": "900s",
-      "tolerance": 100,
+      "interval": "180s",
+      "tolerance": 10,
       "idle_timeout": "20m",
       "interrupt_exist_connections": false
     },
@@ -590,8 +609,8 @@
       "type": "urltest",
       "outbounds": [],
       "url": "https://clients1.google.com/generate_204",
-      "interval": "900s",
-      "tolerance": 100,
+      "interval": "180s",
+      "tolerance": 10,
       "idle_timeout": "20m",
       "interrupt_exist_connections": false
     },
@@ -600,8 +619,8 @@
       "type": "urltest",
       "outbounds": [],
       "url": "https://clients1.google.com/generate_204",
-      "interval": "900s",
-      "tolerance": 100,
+      "interval": "180s",
+      "tolerance": 10,
       "idle_timeout": "20m",
       "interrupt_exist_connections": false
     },

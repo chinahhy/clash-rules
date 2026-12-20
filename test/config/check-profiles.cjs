@@ -135,12 +135,22 @@ async function main() {
   const aiAuto = '🤖 AI 自动选择';
   assert.deepEqual(new Set(group(iphone, aiAuto).outbounds), new Set([socks.tag,trojan.tag,endpoint.tag]));
   assert.equal(group(iphone,'🫆 ChatGPT').default, aiAuto);
-  for (const tag of ["🫆 ChatGPT","🧢 Gemini","🧶 Grok","👒 ClaudeCode","🤖 AI其它"]) {
+  for (const tag of ["🫆 ChatGPT","🧢 Gemini","🧶 Grok","👒 ClaudeCode","🤖 AI其它","🎵 TikTok"]) {
     assert.equal(group(iphone,tag).default,aiAuto);
     assert(!group(iphone,tag).outbounds.includes(sharedAuto));
     assert(!group(iphone,tag).outbounds.includes('🇭🇰 香港节点'));
   }
-  assert.equal(group(iphone,'📹 YouTube').default, sharedAuto);
+  const six = '⚡ 六区优选';
+  assert.deepEqual(group(iphone, six).outbounds, [...group(iphone, aiAuto).outbounds, hk.tag, mixed.tag]);
+  for (const label of ['YouTube', 'Google', 'GitHub', 'Twitter', 'Telegram', 'CloudFlare', 'Instagram',
+    'Slack', 'Docker', 'Whatsapp', 'Reddit', 'Discord', 'Facebook']) {
+    const service = iphone.outbounds.find(o => o.tag.endsWith(' ' + label));
+    assert.equal(service.default, six, label);
+    assert.equal(service.outbounds[0], six, label);
+    assert(service.outbounds.includes('🇭🇰 香港节点'));
+    assert(!service.outbounds.includes(sharedAuto));
+  }
+  assert(iphone.inbounds.some(o => o.type === 'tun' && o.platform?.http_proxy?.enabled));
   assert.equal(group(iphone,'DNS出站').default,sharedAuto);
   assert.deepEqual(group(iphone,'👹 PT').outbounds,['直连']);
   assert.equal(group(iphone,'💠 GiffGaff').default,'🇬🇧 英国节点');
@@ -149,7 +159,9 @@ async function main() {
   assert(iphone.dns.rules.findIndex(x=>x.rule_set==='pt_domain' && x.query_type?.includes('HTTPS')) < iphone.dns.rules.findIndex(x=>x.action==='reject' && x.query_type?.includes('HTTPS')));
   assert(iphone.route.rules.some(x=>x.domain_suffix?.includes('push.apple.com') && x.outbound==='直连'));
   for (const item of iphone.outbounds.filter(node => node.type === 'urltest')) {
-    assert.equal(item.interval,item.tag===sharedAuto?'600s':'900s');
+    const index = item.tag === aiAuto ? 0 : item.tag === sharedAuto ? 2 : 1;
+    assert.equal(item.interval, ['120s', '180s', '300s'][index]);
+    assert.equal(item.tolerance, [1, 10, 30][index]);
     assert.equal(item.idle_timeout,item.tag===sharedAuto?'10m':'20m');
     assert.equal(item.interrupt_exist_connections,false);
   }
@@ -157,6 +169,11 @@ async function main() {
   assert(!iphone.outbounds.some(x=>[pinned.tag,downstream.tag,missing.tag].includes(x.tag)));
   const iphoneHK = await iphoneBuild([hk]);
   assert.deepEqual(group(iphoneHK,aiAuto).outbounds,['无可用代理']);
+  assert.deepEqual(group(iphoneHK, six).outbounds, [hk.tag]);
+  const outside = { ...socks, tag: '法国 03' };
+  const onlyOutside = await iphoneBuild([outside]);
+  assert.deepEqual(group(onlyOutside, six).outbounds, ['无可用代理']);
+  assert.deepEqual(group(onlyOutside, sharedAuto).outbounds, [outside.tag]);
   assert.deepEqual(group(iphoneHK,'🇯🇵 日本节点').outbounds,['无可用代理']);
   assert.deepEqual(group(iphoneHK,'🌐 全部节点').outbounds,[hk.tag]);
   await assert.rejects(iphoneBuild([]),/没有可用代理节点/);
