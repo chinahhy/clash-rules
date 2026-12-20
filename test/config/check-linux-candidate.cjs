@@ -133,6 +133,49 @@ async function main() {
   assert.deepEqual(outbounds.get(trojan.tag).tls.certificate_public_key_sha256, [pin]);
   assert.equal(outbounds.get(trojan.tag).domain_resolver, undefined);
   assert.deepEqual(outbounds.get(socks.tag).domain_resolver, { server: 'ali', disable_optimistic_cache: true });
+  const five = '⚡ 跨区优选';
+  const six = '⚡ 六区优选';
+  const byName = (c, name) => c.outbounds.find(o => o.tag === name);
+  assert.equal(linux.services[0].listen, '127.0.0.1');
+  assert.equal(linux.experimental.clash_api.external_controller, '127.0.0.1:9095');
+  assert(!linux.services[0].secret && !linux.experimental.clash_api.secret);
+  for (const [tag, interval, tolerance] of [[five, '30s', 1], [six, '60s', 10], [auto, '120s', 30]]) {
+    const group = outbounds.get(tag);
+    assert.equal(group.interval, interval);
+    assert.equal(group.tolerance, tolerance);
+    assert.equal(group.interrupt_exist_connections, false);
+    assert.equal(group.idle_timeout, '30m');
+  }
+  for (const tag of [five, six]) {
+    assert.deepEqual(outbounds.get(tag).outbounds, [socks.tag, endpoint.tag, trojan.tag]);
+  }
+  const plans = [
+    [five, ['ChatGPT', 'Gemini', 'Grok', 'ClaudeCode', 'AI其它', 'TikTok']],
+    [six, ['YouTube', 'Google', 'GitHub', 'Twitter', 'Telegram', 'CloudFlare', 'Instagram',
+      'Slack', 'Docker', 'Whatsapp', 'Reddit', 'Discord', 'Facebook']],
+  ];
+  for (const [target, apps] of plans) {
+    for (const label of apps) {
+      const service = linux.outbounds.find(n => n.tag.endsWith(' ' + label));
+      assert.equal(service.default, target, label);
+      assert.equal(service.outbounds[0], target, label);
+      assert(!service.outbounds.includes(auto));
+      if (target === five) assert(!service.outbounds.includes('🇭🇰 香港节点'));
+    }
+  }
+  const node = tag => ({ ...socks, tag });
+  const mixed = await generate('linux', ['JP 01', '香港 02', '日本 HK 03', '尼日利亚', '台湾 日本 04', '[OTHER] US 02'].map(node));
+  validateReferences(mixed);
+  assert.deepEqual(byName(mixed, five).outbounds, ['JP 01', '台湾 日本 04']);
+  assert.deepEqual(byName(mixed, six).outbounds, ['JP 01', '台湾 日本 04', '香港 02', '日本 HK 03']);
+  assert.equal(byName(mixed, auto).outbounds.length, 6);
+  for (const tag of ['香港 01', '法国 02']) {
+    const only = await generate('linux', [node(tag)]);
+    validateReferences(only);
+    assert.deepEqual(byName(only, five).outbounds, [blocked]);
+    assert.deepEqual(byName(only, six).outbounds, [tag.includes('香港') ? tag : blocked]);
+    assert.deepEqual(byName(only, auto).outbounds, [tag]);
+  }
   assert.equal(outbounds.get('👹 PT').default, '直连');
   assert.deepEqual(outbounds.get('👹 PT').outbounds, ['直连']);
   assert.equal(outbounds.get('🫎 Proxy').default, auto);

@@ -3,7 +3,7 @@
 // Sub-Store 脚本操作链接：
 // https://raw.githubusercontent.com/chinahhy/clash-rules/main/sing-box/config/template.js
 // 默认读取组合订阅 singbox；Sub-Store 负责地区、编号与无效节点过滤。
-// 自动选择接收组合订阅的兼容代理节点；保持各地区组既有匹配规则。
+// 自动选择接收组合订阅的兼容代理节点；地区仅匹配明确的名称、旗帜或独立的地区代码。
 // 说明：sub-store 2.34 的脚本操作会忽略 arguments 参数，无法用一份脚本 + 参数实现差异化，故独立成文件。
 // 可通过链接参数覆盖 name、type、outbound；不在日志中输出节点数据或订阅 URL。
 log(`🚀 开始`)
@@ -25,7 +25,7 @@ let {
   url
 } = $arguments ?? {}
 
-log(`传入参数 type: ${type}, name: ${name}, outbound: ${outbound}`)
+log(`订阅类型 ${type}`)
 
 type = /^1$|col|组合/i.test(type) ? 'collection' : 'subscription'
 
@@ -141,6 +141,21 @@ if (freshResolvers) log(`代理入口：${freshResolvers} 个域名出站禁用�
 log(`保留 ${compatibleOutbounds.length} 个出站, ${compatibleEndpoints.length} 个端点`)
 
 log(`③ outbound 规则解析`)
+const crossTag = '⚡ 跨区优选'
+const wideTag = '⚡ 六区优选'
+// 仅跨区模板启用完整地区名及独立代码匹配。自定义规则优先。
+if ($arguments?.outbound === undefined && config.outbounds?.some(g => g.tag === crossTag || g.tag === wideTag)) {
+  outbound = [
+    "🕳^♻️\\ 自动选择$🏷.*",
+    "🕳^🇯🇵\\ 日本节点$🏷ℹ️(日本|🇯🇵|(?:^|[^a-z])(?:jp|japan)(?:[^a-z]|$))",
+    "🕳^🇹🇼\\ 台湾节点$🏷ℹ️(台湾|台北|台中|高雄|🇹🇼|(?:^|[^a-z])(?:tw|taiwan|taipei|taichung|kaohsiung)(?:[^a-z]|$))",
+    "🕳^🇭🇰\\ 香港节点$🏷ℹ️(香港|🇭🇰|(?:^|[^a-z])(?:hk|hong ?kong)(?:[^a-z]|$))",
+    "🕳^🇸🇬\\ 狮城节点$🏷ℹ️(新加坡|狮城|🇸🇬|(?:^|[^a-z])(?:sg|singapore)(?:[^a-z]|$))",
+    "🕳^🇺🇲\\ 美国节点$🏷ℹ️^\\[(SCHOT|SCWL)\\].*(美国|🇺🇸|🇺🇲|(?:^|[^a-z])(?:usa?|united ?states)(?:[^a-z]|$))",
+    "🕳^🇬🇧\\ 英国节点$🏷ℹ️(英国|🇬🇧|(?:^|[^a-z])(?:uk|gb|united ?kingdom|great ?britain)(?:[^a-z]|$))",
+    "🕳^🌐\\ 全部节点$🏷.*"
+  ].join('\n')
+}
 const outboundRules = outbound
   .split('🕳')
   .map(i => i.trim())
@@ -159,6 +174,7 @@ let needsBlock = false
 config.outbounds ??= []
 for (const group of config.outbounds) {
   if (group.type !== 'selector' && group.type !== 'urltest') continue
+  if (group.tag === crossTag || group.tag === wideTag) continue
   const tags = new Set(group.outbounds ?? [])
   for (const [outboundRegex, tagRegex] of outboundRules) {
     if (!outboundRegex.test(group.tag)) continue
@@ -177,6 +193,32 @@ for (const group of config.outbounds) {
     log(`🕳 ${group.tag} 没有匹配节点，使用拒绝出站`)
   }
   group.outbounds = [...tags]
+}
+// 共享生成器也用于没有跨区组的旧模板及移动端。
+const cross = config.outbounds.find(g => g.tag === crossTag)
+const wide = config.outbounds.find(g => g.tag === wideTag)
+if (cross || wide) {
+  if (cross?.type !== 'urltest' || (wide && wide.type !== 'urltest')) {
+    throw new Error('跨区优选组类型错误或缺失')
+  }
+  const real = new Set(proxies.filter(n => !['selector', 'urltest'].includes(n.type)).map(n => n.tag))
+  const region = tag => {
+    const group = config.outbounds.find(g => g.tag === tag)
+    if (group?.type !== 'urltest') throw new Error('缺少地区测速组 ' + tag)
+    return group.outbounds.filter(n => n !== blockTag && real.has(n))
+  }
+  const assignPool = (group, members) => {
+    group.outbounds = members.size ? [...members] : [blockTag]
+    if (!members.size) needsBlock = true
+  }
+  // 直接汇总实际节点，保持地区顺序和美国来源限制。多标签冲突时五区排除香港。
+  const hk = new Set(region('🇭🇰 香港节点'))
+  const eligible = new Set()
+  for (const tag of ['🇯🇵 日本节点', '🇹🇼 台湾节点', '🇸🇬 狮城节点', '🇺🇲 美国节点', '🇬🇧 英国节点']) {
+    for (const name of region(tag)) if (!hk.has(name)) eligible.add(name)
+  }
+  assignPool(cross, eligible)
+  if (wide) assignPool(wide, new Set([...eligible, ...hk]))
 }
 if (needsBlock) {
   if ([...config.outbounds, ...compatibleOutbounds, ...compatibleEndpoints].some(node => node.tag === blockTag)) {
