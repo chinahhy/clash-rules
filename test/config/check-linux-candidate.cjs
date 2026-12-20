@@ -211,9 +211,36 @@ async function main() {
   await assert.rejects(generate('linux', [{ ...socks, tag: blocked }]), /占用了拒绝出站标签/);
 
   for (const profile of ['iphone', 'windows']) {
-    const other = await generate(profile, [socks]);
+    const phone = profile === 'iphone';
+    const hk = node('香港 01');
+    const other = await generate(profile, [socks, hk, trojan, otherUS], [endpoint]);
     validateReferences(other);
-    assert.deepEqual(other.outbounds.find(node => node.tag === auto).outbounds, [socks.tag]);
+    assert.deepEqual(byName(other, auto).outbounds, [socks.tag, hk.tag, trojan.tag, otherUS.tag, endpoint.tag]);
+    assert.deepEqual(byName(other, five).outbounds, [socks.tag, endpoint.tag, trojan.tag]);
+    assert.deepEqual(byName(other, six).outbounds, [socks.tag, endpoint.tag, trojan.tag, hk.tag]);
+    for (const [target, apps] of plans) {
+      for (const label of apps) {
+        const service = other.outbounds.find(o => o.tag.endsWith(' ' + label));
+        assert.equal(service.default, target, label);
+        assert.equal(service.outbounds[0], target, label);
+        assert(!service.outbounds.includes(auto));
+        assert.equal(service.outbounds.includes('🇭🇰 香港节点'), target === six);
+      }
+    }
+    for (const o of other.outbounds.filter(o => o.type === 'urltest' && o.tag !== '延迟辅助')) {
+      const timers = phone ? ['120s', '180s', '300s'] : ['30s', '60s', '120s'];
+      const index = o.tag === five ? 0 : o.tag === auto ? 2 : 1;
+      assert.equal(o.interval, timers[index]);
+      assert.equal(o.tolerance, [1, 10, 30][index]);
+      assert.equal(o.interrupt_exist_connections, false);
+    }
+    const hkOnly = await generate(profile, [hk]);
+    validateReferences(hkOnly);
+    assert.deepEqual(byName(hkOnly, five).outbounds, [blocked]);
+    assert.deepEqual(byName(hkOnly, six).outbounds, [hk.tag]);
+    assert.equal(byName(other, '👹 PT').default, phone ? '直连' : '🇭🇰 香港节点');
+    const inbound = other.inbounds.find(o => o.type === 'tun');
+    assert(phone ? inbound.platform.http_proxy.enabled : inbound.strict_route);
   }
 
   const [directory, singBox, compiledDir] = process.argv.slice(2);
