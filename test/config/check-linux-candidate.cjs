@@ -228,10 +228,10 @@ async function main() {
       }
     }
     for (const o of other.outbounds.filter(o => o.type === 'urltest' && o.tag !== '延迟辅助')) {
-      const timers = phone ? ['120s', '180s', '300s'] : ['30s', '60s', '120s'];
+      const timers = phone ? ['180s', '300s', '600s'] : ['30s', '60s', '120s'];
       const index = o.tag === five ? 0 : o.tag === auto ? 2 : 1;
       assert.equal(o.interval, timers[index]);
-      assert.equal(o.tolerance, [1, 10, 30][index]);
+      assert.equal(o.tolerance, (phone ? [40, 50, 80] : [1, 10, 30])[index]);
       assert.equal(o.interrupt_exist_connections, false);
     }
     const hkOnly = await generate(profile, [hk]);
