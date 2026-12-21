@@ -160,8 +160,8 @@ async function main() {
   assert(iphone.route.rules.some(x=>x.domain_suffix?.includes('push.apple.com') && x.outbound==='直连'));
   for (const item of iphone.outbounds.filter(node => node.type === 'urltest')) {
     const index = item.tag === aiAuto ? 0 : item.tag === sharedAuto ? 2 : 1;
-    assert.equal(item.interval, ['120s', '180s', '300s'][index]);
-    assert.equal(item.tolerance, [1, 10, 30][index]);
+    assert.equal(item.interval, ['180s', '300s', '600s'][index]);
+    assert.equal(item.tolerance, [40, 50, 80][index]);
     assert.equal(item.idle_timeout,item.tag===sharedAuto?'10m':'20m');
     assert.equal(item.interrupt_exist_connections,false);
   }
