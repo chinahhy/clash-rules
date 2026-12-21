@@ -139,7 +139,7 @@ async function main() {
   assert.equal(linux.services[0].listen, '127.0.0.1');
   assert.equal(linux.experimental.clash_api.external_controller, '127.0.0.1:9095');
   assert(!linux.services[0].secret && !linux.experimental.clash_api.secret);
-  for (const [tag, interval, tolerance] of [[five, '30s', 1], [six, '60s', 10], [auto, '120s', 30]]) {
+  for (const [tag, interval, tolerance] of [[five, '30s', 30], [six, '60s', 10], [auto, '120s', 30]]) {
     const group = outbounds.get(tag);
     assert.equal(group.interval, interval);
     assert.equal(group.tolerance, tolerance);
@@ -231,7 +231,7 @@ async function main() {
       const timers = phone ? ['180s', '300s', '600s'] : ['30s', '60s', '120s'];
       const index = o.tag === five ? 0 : o.tag === auto ? 2 : 1;
       assert.equal(o.interval, timers[index]);
-      assert.equal(o.tolerance, (phone ? [40, 50, 80] : [1, 10, 30])[index]);
+      assert.equal(o.tolerance, (phone ? [40, 50, 80] : [30, 10, 30])[index]);
       assert.equal(o.interrupt_exist_connections, false);
     }
     const hkOnly = await generate(profile, [hk]);
